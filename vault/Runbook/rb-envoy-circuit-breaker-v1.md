@@ -1,0 +1,48 @@
+---
+type: Runbook
+name: rb-envoy-circuit-breaker-v1
+title: Edge Envoy 503 Upstream Circuit Breaker Trip (Static Config)
+drift_status: DRIFTED
+severity: critical
+last_verified_epoch: 1796725000
+GUARDS:
+- '[[Service/edge-envoy]]'
+REFERENCES_PATH:
+- '[[CodePath/cp-deploy-envoy-envoy-static.yaml]]'
+REFERENCES_VAR:
+- '[[ConfigVar/ENVOY_MAX_PENDING_REQ]]'
+---
+
+# Edge Envoy 503 Upstream Circuit Breaker Trip (Static Config)
+
+> **Service:** `edge-envoy` · **SLO Tier:** `Tier-1 (<250ms p99)` · **Audit:** WARNING: Legacy pre-refactor procedure retained for lineage audit.
+
+## Trigger Symptoms
+- Alerts firing on `edge-envoy` or downstream callers: `envoy 502 503 504 upstream circuit breaker ingress gateway timeout`.
+- Elevated error budget burn (`> 2% / 5m`) correlated with recent deploy or config change.
+
+## Diagnostic Verification
+1. **[READ_ONLY]** Verify active `ENVOY_MAX_PENDING_REQ` binding and inspect `deploy/envoy/envoy-static.yaml` at current `HEAD`:
+   ```bash
+   kubectl -n prod get deploy/edge-envoy -o jsonpath='{.spec.template.spec.containers[0].env}'
+   ```
+2. **[READ_ONLY]** Capture live subsystem state before any restart or pool adjustment:
+   ```bash
+   kubectl -n prod logs deploy/edge-envoy --since=15m | tail -n 80
+   ```
+3. **[READ_ONLY]** Confirm upstream dependency saturation vs. local pod CPU/memory cgroup throttling:
+   ```bash
+   kubectl -n prod top pods -l app=edge-envoy
+   ```
+
+## Mitigation & Rollback
+1. **[ROLLBACK]** If a deploy landed within the past 30 minutes, immediately undo the rollout:
+   ```bash
+   kubectl -n prod rollout undo deployment/edge-envoy
+   kubectl -n prod rollout status deployment/edge-envoy --timeout=90s
+   ```
+2. **[CAUTIOUS_MUTATION]** Tune `ENVOY_MAX_PENDING_REQ` safely within downstream capacity ceilings and drain unhealthy pods.
+
+## Post-Incident Verification
+- Confirm downstream 5xx rate returns below `0.1%` for 5 consecutive minutes.
+- Run `opsvault audit-drift --service edge-envoy` before closing the incident ticket.
