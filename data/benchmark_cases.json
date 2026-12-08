@@ -1,0 +1,1202 @@
+[
+  {
+    "case_id": "bench-storm-01",
+    "kind": "alert_storm",
+    "window_id": "storm-01",
+    "query": "Checkout & Payments Collapse via PgBouncer Pool Exhaustion HTTP 504 gateway timeout finalizing checkout order; pool acquire > 5000ms Timeout acquiring PostgreSQL transaction connection during capture FATAL: remaining connection slots are reserved for superuser",
+    "expected_root_service": "pgbouncer-primary",
+    "expected_runbook": "rb-pgbouncer-pool-saturation-v2",
+    "trap_runbook": "rb-pgbouncer-pool-saturation-legacy"
+  },
+  {
+    "case_id": "bench-storm-02",
+    "kind": "alert_storm",
+    "window_id": "storm-02",
+    "query": "Global 401 Auth Failure from Stale JWKS Keyset Cache 401 Unauthorized spike across external API routes (38% error rate) User session validation failing with invalid kid signature OIDC bearer verification rejected for active mobile tokens",
+    "expected_root_service": "jwks-rotator",
+    "expected_runbook": "rb-jwks-rotation-cache-v2",
+    "trap_runbook": "rb-jwks-rotation-cache-v1"
+  },
+  {
+    "case_id": "bench-storm-03",
+    "kind": "alert_storm",
+    "window_id": "storm-03",
+    "query": "Valkey/Session-Redis Memory Eviction Cascading Across Cart & Rate Limiter GCRA sliding window Lua script failing: OOM command not allowed Cart state hydration timeout > 2500ms from Valkey cluster Flag evaluation fallback to cold defaults due to cache socket timeout",
+    "expected_root_service": "session-redis",
+    "expected_runbook": "rb-redis-cluster-timeout-v2",
+    "trap_runbook": "rb-redis-cluster-timeout-v1"
+  },
+  {
+    "case_id": "bench-storm-04",
+    "kind": "alert_storm",
+    "window_id": "storm-04",
+    "query": "Kafka Cooperative Rebalance Loop Stalling Fulfillment & Audit Product index lag > 180,000 messages; rebalance every 8s Fulfillment dispatch events stalled in consumer rebalance Order confirmation emails delayed > 12m (offset commit failed)",
+    "expected_root_service": "kafka-event-bus",
+    "expected_runbook": "rb-kafka-consumer-rebalance-v2",
+    "trap_runbook": "rb-kafka-consumer-rebalance-v1"
+  },
+  {
+    "case_id": "bench-storm-05",
+    "kind": "alert_storm",
+    "window_id": "storm-05",
+    "query": "Orders-Postgres WAL Fsync & Checkpoint Stall Degrading Entire Ledger Settlement batch query stalled on WALWriteLock wait event Payout batch SLA breached due to ledger commit stall CDC WAL reader blocked behind checkpoint sync barrier",
+    "expected_root_service": "orders-postgres",
+    "expected_runbook": "rb-postgres-wal-checkpoint-v2",
+    "trap_runbook": "rb-postgres-wal-checkpoint-v1"
+  },
+  {
+    "case_id": "bench-storm-06",
+    "kind": "alert_storm",
+    "window_id": "storm-06",
+    "query": "Edge Envoy xDS Outlier Ejection Cascading False 503s upstream_rq_pending_overflow and 90% host ejection across ingress Synthetic external probe 503 no healthy upstream Edge ingress dropping 62% of mobile API requests with UH flag",
+    "expected_root_service": "edge-envoy",
+    "expected_runbook": "rb-envoy-circuit-breaker-v2",
+    "trap_runbook": "rb-envoy-circuit-breaker-v1"
+  },
+  {
+    "case_id": "bench-storm-07",
+    "kind": "alert_storm",
+    "window_id": "storm-07",
+    "query": "Outbox CDC Connector Slot Retention Exhaustion Payment event publish confirmation lagged > 45s Missing order-paid events for warehouse pick wave Replication slot opsvault_cdc lagging 42 GB behind WAL head",
+    "expected_root_service": "outbox-relay",
+    "expected_runbook": "rb-outbox-debezium-slot-v2",
+    "trap_runbook": "rb-outbox-debezium-slot-v1"
+  },
+  {
+    "case_id": "bench-storm-08",
+    "kind": "alert_storm",
+    "window_id": "storm-08",
+    "query": "Risk ML Scorer Latency Spike Breaking Hedged Fraud Checks Checkout authorization timeout waiting on fraud risk verdict gRPC DEADLINE_EXCEEDED calling risk-ml-scorer (> 180ms) placeOrder mutation error rate 27% from risk timeout",
+    "expected_root_service": "risk-ml-scorer",
+    "expected_runbook": "rb-risk-scorer-cpu-throttle-v2",
+    "trap_runbook": "rb-fraud-grpc-deadline-v1"
+  },
+  {
+    "case_id": "bench-storm-09",
+    "kind": "alert_storm",
+    "window_id": "storm-09",
+    "query": "OTel Collector Tail-Sampling OOM Blinding Observability Pipeline OTLP trace export queue full; dropping compliance audit spans Span export connection refused on otel-collector:4317 Telemetry exporter backoff saturated worker memory",
+    "expected_root_service": "otel-collector",
+    "expected_runbook": "rb-otel-oom-cardinality-v2",
+    "trap_runbook": "rb-otel-oom-cardinality-v1"
+  },
+  {
+    "case_id": "bench-storm-10",
+    "kind": "alert_storm",
+    "window_id": "storm-10",
+    "query": "Ledger Writer Migration Lock Blocking Settlement & Payments Ledger posting blocked waiting on AccessExclusiveLock Double-entry commit queue backing up > 9000ms Order payment capture hanging on ledger journal lock",
+    "expected_root_service": "ledger-writer",
+    "expected_runbook": "rb-ledger-migration-lock-v2",
+    "trap_runbook": "rb-ledger-migration-lock-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-01",
+    "kind": "alert_storm",
+    "window_id": "storm-01",
+    "query": "Pager burst in checkout-orchestrator: HTTP 504 gateway timeout finalizing checkout order; pool acquire > 5000ms",
+    "expected_root_service": "pgbouncer-primary",
+    "expected_runbook": "rb-pgbouncer-pool-saturation-v2",
+    "trap_runbook": "rb-pgbouncer-pool-saturation-legacy"
+  },
+  {
+    "case_id": "bench-storm-partial-02",
+    "kind": "alert_storm",
+    "window_id": "storm-02",
+    "query": "Pager burst in edge-envoy: User session validation failing with invalid kid signature",
+    "expected_root_service": "jwks-rotator",
+    "expected_runbook": "rb-jwks-rotation-cache-v2",
+    "trap_runbook": "rb-jwks-rotation-cache-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-03",
+    "kind": "alert_storm",
+    "window_id": "storm-03",
+    "query": "Pager burst in rate-limiter: Flag evaluation fallback to cold defaults due to cache socket timeout",
+    "expected_root_service": "session-redis",
+    "expected_runbook": "rb-redis-cluster-timeout-v2",
+    "trap_runbook": "rb-redis-cluster-timeout-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-04",
+    "kind": "alert_storm",
+    "window_id": "storm-04",
+    "query": "Pager burst in search-indexer: Immutable financial audit stream consumer lag breach SLA",
+    "expected_root_service": "kafka-event-bus",
+    "expected_runbook": "rb-kafka-consumer-rebalance-v2",
+    "trap_runbook": "rb-kafka-consumer-rebalance-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-05",
+    "kind": "alert_storm",
+    "window_id": "storm-05",
+    "query": "Pager burst in billing-reconciler: Forced checkpoints every 18s; NVMe await > 140ms",
+    "expected_root_service": "orders-postgres",
+    "expected_runbook": "rb-postgres-wal-checkpoint-v2",
+    "trap_runbook": "rb-postgres-wal-checkpoint-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-06",
+    "kind": "alert_storm",
+    "window_id": "storm-06",
+    "query": "Pager burst in edge-envoy: Synthetic external probe 503 no healthy upstream",
+    "expected_root_service": "edge-envoy",
+    "expected_runbook": "rb-envoy-circuit-breaker-v2",
+    "trap_runbook": "rb-envoy-circuit-breaker-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-07",
+    "kind": "alert_storm",
+    "window_id": "storm-07",
+    "query": "Pager burst in payment-gateway: Replication slot opsvault_cdc lagging 42 GB behind WAL head",
+    "expected_root_service": "outbox-relay",
+    "expected_runbook": "rb-outbox-debezium-slot-v2",
+    "trap_runbook": "rb-outbox-debezium-slot-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-08",
+    "kind": "alert_storm",
+    "window_id": "storm-08",
+    "query": "Pager burst in checkout-orchestrator: CPU CFS throttling 78% on inference worker pods",
+    "expected_root_service": "risk-ml-scorer",
+    "expected_runbook": "rb-risk-scorer-cpu-throttle-v2",
+    "trap_runbook": "rb-fraud-grpc-deadline-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-09",
+    "kind": "alert_storm",
+    "window_id": "storm-09",
+    "query": "Pager burst in tax-compliance-svc: Prometheus scrape series cardinality jumped 14x",
+    "expected_root_service": "otel-collector",
+    "expected_runbook": "rb-otel-oom-cardinality-v2",
+    "trap_runbook": "rb-otel-oom-cardinality-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-10",
+    "kind": "alert_storm",
+    "window_id": "storm-10",
+    "query": "Pager burst in merchant-settlement: Double-entry commit queue backing up > 9000ms",
+    "expected_root_service": "ledger-writer",
+    "expected_runbook": "rb-ledger-migration-lock-v2",
+    "trap_runbook": "rb-ledger-migration-lock-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-11",
+    "kind": "alert_storm",
+    "window_id": "storm-01",
+    "query": "Pager burst in checkout-orchestrator: SQL read replica fallback saturated; p99 latency 4800ms",
+    "expected_root_service": "pgbouncer-primary",
+    "expected_runbook": "rb-pgbouncer-pool-saturation-v2",
+    "trap_runbook": "rb-pgbouncer-pool-saturation-legacy"
+  },
+  {
+    "case_id": "bench-storm-partial-12",
+    "kind": "alert_storm",
+    "window_id": "storm-02",
+    "query": "Pager burst in edge-envoy: User session validation failing with invalid kid signature",
+    "expected_root_service": "jwks-rotator",
+    "expected_runbook": "rb-jwks-rotation-cache-v2",
+    "trap_runbook": "rb-jwks-rotation-cache-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-13",
+    "kind": "alert_storm",
+    "window_id": "storm-03",
+    "query": "Pager burst in rate-limiter: GCRA sliding window Lua script failing: OOM command not allowed",
+    "expected_root_service": "session-redis",
+    "expected_runbook": "rb-redis-cluster-timeout-v2",
+    "trap_runbook": "rb-redis-cluster-timeout-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-14",
+    "kind": "alert_storm",
+    "window_id": "storm-04",
+    "query": "Pager burst in search-indexer: Fulfillment dispatch events stalled in consumer rebalance",
+    "expected_root_service": "kafka-event-bus",
+    "expected_runbook": "rb-kafka-consumer-rebalance-v2",
+    "trap_runbook": "rb-kafka-consumer-rebalance-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-15",
+    "kind": "alert_storm",
+    "window_id": "storm-05",
+    "query": "Pager burst in billing-reconciler: Forced checkpoints every 18s; NVMe await > 140ms",
+    "expected_root_service": "orders-postgres",
+    "expected_runbook": "rb-postgres-wal-checkpoint-v2",
+    "trap_runbook": "rb-postgres-wal-checkpoint-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-16",
+    "kind": "alert_storm",
+    "window_id": "storm-06",
+    "query": "Pager burst in edge-envoy: Ingress traffic drop 58% despite healthy backend pods",
+    "expected_root_service": "edge-envoy",
+    "expected_runbook": "rb-envoy-circuit-breaker-v2",
+    "trap_runbook": "rb-envoy-circuit-breaker-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-17",
+    "kind": "alert_storm",
+    "window_id": "storm-07",
+    "query": "Pager burst in payment-gateway: Payment event publish confirmation lagged > 45s",
+    "expected_root_service": "outbox-relay",
+    "expected_runbook": "rb-outbox-debezium-slot-v2",
+    "trap_runbook": "rb-outbox-debezium-slot-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-18",
+    "kind": "alert_storm",
+    "window_id": "storm-08",
+    "query": "Pager burst in checkout-orchestrator: gRPC DEADLINE_EXCEEDED calling risk-ml-scorer (> 180ms)",
+    "expected_root_service": "risk-ml-scorer",
+    "expected_runbook": "rb-risk-scorer-cpu-throttle-v2",
+    "trap_runbook": "rb-fraud-grpc-deadline-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-19",
+    "kind": "alert_storm",
+    "window_id": "storm-09",
+    "query": "Pager burst in tax-compliance-svc: Prometheus scrape series cardinality jumped 14x",
+    "expected_root_service": "otel-collector",
+    "expected_runbook": "rb-otel-oom-cardinality-v2",
+    "trap_runbook": "rb-otel-oom-cardinality-v1"
+  },
+  {
+    "case_id": "bench-storm-partial-20",
+    "kind": "alert_storm",
+    "window_id": "storm-10",
+    "query": "Pager burst in merchant-settlement: Blocked queries waiting behind PID 4812 ALTER TABLE",
+    "expected_root_service": "ledger-writer",
+    "expected_runbook": "rb-ledger-migration-lock-v2",
+    "trap_runbook": "rb-ledger-migration-lock-v1"
+  },
+  {
+    "case_id": "bench-drift-01",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "pgbouncer-primary",
+    "query": "Outage on pgbouncer-primary: pgbouncer connection pool timeout remaining connection slots reserved max_connections pg_stat_activity referencing DB_POOL_MAX or src/pool/knex_client.ts",
+    "expected_root_service": "pgbouncer-primary",
+    "expected_runbook": "rb-pgbouncer-pool-saturation-v2",
+    "trap_runbook": "rb-pgbouncer-pool-saturation-legacy"
+  },
+  {
+    "case_id": "bench-drift-02",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "orders-postgres",
+    "query": "Outage on orders-postgres: postgres wal fsync checkpoint iops saturation slow disk write lock timeout referencing PG_WAL_BUFFERS_MB or infra/pg/postgresql.legacy.conf",
+    "expected_root_service": "orders-postgres",
+    "expected_runbook": "rb-postgres-wal-checkpoint-v2",
+    "trap_runbook": "rb-postgres-wal-checkpoint-v1"
+  },
+  {
+    "case_id": "bench-drift-03",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "session-redis",
+    "query": "Outage on session-redis: redis valkey eviction maxmemory timeout cache miss session lookup ttl referencing REDIS_CLUSTER_TIMEOUT_MS or src/cache/redis_ioredis.ts",
+    "expected_root_service": "session-redis",
+    "expected_runbook": "rb-redis-cluster-timeout-v2",
+    "trap_runbook": "rb-redis-cluster-timeout-v1"
+  },
+  {
+    "case_id": "bench-drift-04",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "jwks-rotator",
+    "query": "Outage on jwks-rotator: jwt jwks 401 unauthorized token signature rotation oidc keyset referencing JWKS_CACHE_TTL or src/auth/jwks_legacy_fetcher.go",
+    "expected_root_service": "jwks-rotator",
+    "expected_runbook": "rb-jwks-rotation-cache-v2",
+    "trap_runbook": "rb-jwks-rotation-cache-v1"
+  },
+  {
+    "case_id": "bench-drift-05",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "kafka-event-bus",
+    "query": "Outage on kafka-event-bus: kafka consumer lag partition rebalance offset dlq broker timeout referencing KAFKA_MAX_POLL_INTERVAL or src/stream/sarama_group.go",
+    "expected_root_service": "kafka-event-bus",
+    "expected_runbook": "rb-kafka-consumer-rebalance-v2",
+    "trap_runbook": "rb-kafka-consumer-rebalance-v1"
+  },
+  {
+    "case_id": "bench-drift-06",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "edge-envoy",
+    "query": "Outage on edge-envoy: envoy 502 503 504 upstream circuit breaker ingress gateway timeout referencing ENVOY_MAX_PENDING_REQ or deploy/envoy/envoy-static.yaml",
+    "expected_root_service": "edge-envoy",
+    "expected_runbook": "rb-envoy-circuit-breaker-v2",
+    "trap_runbook": "rb-envoy-circuit-breaker-v1"
+  },
+  {
+    "case_id": "bench-drift-07",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "payment-gateway",
+    "query": "Outage on payment-gateway: payment psp idempotency duplicate charge settlement timeout lock referencing PSP_IDEMPOTENCY_TTL_HR or src/payments/stripe_v1_lock.ts",
+    "expected_root_service": "payment-gateway",
+    "expected_runbook": "rb-payment-idempotency-lock-v2",
+    "trap_runbook": "rb-payment-idempotency-lock-v1"
+  },
+  {
+    "case_id": "bench-drift-08",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "outbox-relay",
+    "query": "Outage on outbox-relay: outbox cdc debezium replication slot wal disk bloat relay lag referencing DEBEZIUM_SLOT_MAX_MB or config/debezium-v1.json",
+    "expected_root_service": "outbox-relay",
+    "expected_runbook": "rb-outbox-debezium-slot-v2",
+    "trap_runbook": "rb-outbox-debezium-slot-v1"
+  },
+  {
+    "case_id": "bench-drift-09",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "webhook-dispatcher",
+    "query": "Outage on webhook-dispatcher: webhook retry storm 429 hmac callback backoff queue saturation referencing WEBHOOK_RETRY_ATTEMPTS or src/webhooks/bull_worker_v1.py",
+    "expected_root_service": "webhook-dispatcher",
+    "expected_runbook": "rb-webhook-hmac-retry-v2",
+    "trap_runbook": "rb-webhook-hmac-retry-v1"
+  },
+  {
+    "case_id": "bench-drift-10",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "checkout-orchestrator",
+    "query": "Outage on checkout-orchestrator: checkout cpu threadpool eventloop starvation latency spike timeout referencing UV_THREADPOOL_SIZE or src/checkout/legacy_sync_pipeline.ts",
+    "expected_root_service": "checkout-orchestrator",
+    "expected_runbook": "rb-checkout-threadpool-v2",
+    "trap_runbook": "rb-checkout-threadpool-v1"
+  },
+  {
+    "case_id": "bench-drift-11",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "inventory-allocator",
+    "query": "Outage on inventory-allocator: inventory reservation deadlock lock contention oversell warehouse referencing INVENTORY_LOCK_WAIT_MS or src/inventory/pessimistic_lock.sql",
+    "expected_root_service": "inventory-allocator",
+    "expected_runbook": "rb-inventory-oversell-lock-v2",
+    "trap_runbook": "rb-inventory-oversell-lock-v1"
+  },
+  {
+    "case_id": "bench-drift-12",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "fraud-feature-svc",
+    "query": "Outage on fraud-feature-svc: fraud scoring grpc deadline unavailable rst_stream latency referencing GRPC_MAX_RECV_MB or src/risk/grpc_pool_v1.py",
+    "expected_root_service": "fraud-feature-svc",
+    "expected_runbook": "rb-fraud-grpc-deadline-v2",
+    "trap_runbook": "rb-fraud-grpc-deadline-v1"
+  },
+  {
+    "case_id": "bench-drift-13",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "auth-token-signer",
+    "query": "Outage on auth-token-signer: tls mtls certificate x509 handshake expired ssl ca failure referencing INTERNAL_CA_BUNDLE_PATH or certs/static-ca-bundle.pem",
+    "expected_root_service": "auth-token-signer",
+    "expected_runbook": "rb-auth-mtls-cert-v2",
+    "trap_runbook": "rb-auth-mtls-cert-v1"
+  },
+  {
+    "case_id": "bench-drift-14",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "ledger-writer",
+    "query": "Outage on ledger-writer: migration alter table lock deadlock exclusive schema ledger referencing PRISMA_MIGRATE_TIMEOUT or migrations/raw_alter_ledger.sql",
+    "expected_root_service": "ledger-writer",
+    "expected_runbook": "rb-ledger-migration-lock-v2",
+    "trap_runbook": "rb-ledger-migration-lock-v1"
+  },
+  {
+    "case_id": "bench-drift-15",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "otel-collector",
+    "query": "Outage on otel-collector: otel collector oomkilled memory 137 cardinality metrics span referencing OTEL_MEM_LIMIT_MIB or deploy/otel/collector-v1.yaml",
+    "expected_root_service": "otel-collector",
+    "expected_runbook": "rb-otel-oom-cardinality-v2",
+    "trap_runbook": "rb-otel-oom-cardinality-v1"
+  },
+  {
+    "case_id": "bench-drift-16",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "rate-limiter",
+    "query": "Outage on rate-limiter: rate limit 429 burst quota token bucket lua redis referencing RATE_LIMIT_BURST_CAP or src/edge/fixed_window.lua",
+    "expected_root_service": "rate-limiter",
+    "expected_runbook": "rb-rate-limiter-burst-v2",
+    "trap_runbook": "rb-rate-limiter-burst-v1"
+  },
+  {
+    "case_id": "bench-drift-var-01",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "pgbouncer-primary",
+    "query": "Old dashboard alert mentions DB_POOL_MAX inside src/pool/knex_client.ts during pgbouncer-primary incident",
+    "expected_root_service": "pgbouncer-primary",
+    "expected_runbook": "rb-pgbouncer-pool-saturation-v2",
+    "trap_runbook": "rb-pgbouncer-pool-saturation-legacy"
+  },
+  {
+    "case_id": "bench-drift-var-02",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "orders-postgres",
+    "query": "Old dashboard alert mentions PG_WAL_BUFFERS_MB inside infra/pg/postgresql.legacy.conf during orders-postgres incident",
+    "expected_root_service": "orders-postgres",
+    "expected_runbook": "rb-postgres-wal-checkpoint-v2",
+    "trap_runbook": "rb-postgres-wal-checkpoint-v1"
+  },
+  {
+    "case_id": "bench-drift-var-03",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "session-redis",
+    "query": "Old dashboard alert mentions REDIS_CLUSTER_TIMEOUT_MS inside src/cache/redis_ioredis.ts during session-redis incident",
+    "expected_root_service": "session-redis",
+    "expected_runbook": "rb-redis-cluster-timeout-v2",
+    "trap_runbook": "rb-redis-cluster-timeout-v1"
+  },
+  {
+    "case_id": "bench-drift-var-04",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "jwks-rotator",
+    "query": "Old dashboard alert mentions JWKS_CACHE_TTL inside src/auth/jwks_legacy_fetcher.go during jwks-rotator incident",
+    "expected_root_service": "jwks-rotator",
+    "expected_runbook": "rb-jwks-rotation-cache-v2",
+    "trap_runbook": "rb-jwks-rotation-cache-v1"
+  },
+  {
+    "case_id": "bench-drift-var-05",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "kafka-event-bus",
+    "query": "Old dashboard alert mentions KAFKA_MAX_POLL_INTERVAL inside src/stream/sarama_group.go during kafka-event-bus incident",
+    "expected_root_service": "kafka-event-bus",
+    "expected_runbook": "rb-kafka-consumer-rebalance-v2",
+    "trap_runbook": "rb-kafka-consumer-rebalance-v1"
+  },
+  {
+    "case_id": "bench-drift-var-06",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "edge-envoy",
+    "query": "Old dashboard alert mentions ENVOY_MAX_PENDING_REQ inside deploy/envoy/envoy-static.yaml during edge-envoy incident",
+    "expected_root_service": "edge-envoy",
+    "expected_runbook": "rb-envoy-circuit-breaker-v2",
+    "trap_runbook": "rb-envoy-circuit-breaker-v1"
+  },
+  {
+    "case_id": "bench-drift-var-07",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "payment-gateway",
+    "query": "Old dashboard alert mentions PSP_IDEMPOTENCY_TTL_HR inside src/payments/stripe_v1_lock.ts during payment-gateway incident",
+    "expected_root_service": "payment-gateway",
+    "expected_runbook": "rb-payment-idempotency-lock-v2",
+    "trap_runbook": "rb-payment-idempotency-lock-v1"
+  },
+  {
+    "case_id": "bench-drift-var-08",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "outbox-relay",
+    "query": "Old dashboard alert mentions DEBEZIUM_SLOT_MAX_MB inside config/debezium-v1.json during outbox-relay incident",
+    "expected_root_service": "outbox-relay",
+    "expected_runbook": "rb-outbox-debezium-slot-v2",
+    "trap_runbook": "rb-outbox-debezium-slot-v1"
+  },
+  {
+    "case_id": "bench-drift-var-09",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "webhook-dispatcher",
+    "query": "Old dashboard alert mentions WEBHOOK_RETRY_ATTEMPTS inside src/webhooks/bull_worker_v1.py during webhook-dispatcher incident",
+    "expected_root_service": "webhook-dispatcher",
+    "expected_runbook": "rb-webhook-hmac-retry-v2",
+    "trap_runbook": "rb-webhook-hmac-retry-v1"
+  },
+  {
+    "case_id": "bench-drift-var-10",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "checkout-orchestrator",
+    "query": "Old dashboard alert mentions UV_THREADPOOL_SIZE inside src/checkout/legacy_sync_pipeline.ts during checkout-orchestrator incident",
+    "expected_root_service": "checkout-orchestrator",
+    "expected_runbook": "rb-checkout-threadpool-v2",
+    "trap_runbook": "rb-checkout-threadpool-v1"
+  },
+  {
+    "case_id": "bench-drift-var-11",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "inventory-allocator",
+    "query": "Old dashboard alert mentions INVENTORY_LOCK_WAIT_MS inside src/inventory/pessimistic_lock.sql during inventory-allocator incident",
+    "expected_root_service": "inventory-allocator",
+    "expected_runbook": "rb-inventory-oversell-lock-v2",
+    "trap_runbook": "rb-inventory-oversell-lock-v1"
+  },
+  {
+    "case_id": "bench-drift-var-12",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "fraud-feature-svc",
+    "query": "Old dashboard alert mentions GRPC_MAX_RECV_MB inside src/risk/grpc_pool_v1.py during fraud-feature-svc incident",
+    "expected_root_service": "fraud-feature-svc",
+    "expected_runbook": "rb-fraud-grpc-deadline-v2",
+    "trap_runbook": "rb-fraud-grpc-deadline-v1"
+  },
+  {
+    "case_id": "bench-drift-var-13",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "auth-token-signer",
+    "query": "Old dashboard alert mentions INTERNAL_CA_BUNDLE_PATH inside certs/static-ca-bundle.pem during auth-token-signer incident",
+    "expected_root_service": "auth-token-signer",
+    "expected_runbook": "rb-auth-mtls-cert-v2",
+    "trap_runbook": "rb-auth-mtls-cert-v1"
+  },
+  {
+    "case_id": "bench-drift-var-14",
+    "kind": "drifted_runbook_trap",
+    "window_id": null,
+    "service_hint": "ledger-writer",
+    "query": "Old dashboard alert mentions PRISMA_MIGRATE_TIMEOUT inside migrations/raw_alter_ledger.sql during ledger-writer incident",
+    "expected_root_service": "ledger-writer",
+    "expected_runbook": "rb-ledger-migration-lock-v2",
+    "trap_runbook": "rb-ledger-migration-lock-v1"
+  },
+  {
+    "case_id": "bench-trace-01",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "pgbouncer-primary",
+    "frame_path": "src/db/pg_pool.ts",
+    "query": "Unhandled exception at src/db/pg_pool.ts:104 in pgbouncer-primary: pgbouncer connection pool timeout remaining connection slots reserved max_connections pg_stat_activity",
+    "expected_root_service": "pgbouncer-primary",
+    "expected_runbook": "rb-pgbouncer-pool-saturation-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-02",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "orders-postgres",
+    "frame_path": "infra/pg/patroni-cluster.yaml",
+    "query": "Unhandled exception at infra/pg/patroni-cluster.yaml:104 in orders-postgres: postgres wal fsync checkpoint iops saturation slow disk write lock timeout",
+    "expected_root_service": "orders-postgres",
+    "expected_runbook": "rb-postgres-wal-checkpoint-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-03",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "session-redis",
+    "frame_path": "src/cache/valkey_glide.ts",
+    "query": "Unhandled exception at src/cache/valkey_glide.ts:104 in session-redis: redis valkey eviction maxmemory timeout cache miss session lookup ttl",
+    "expected_root_service": "session-redis",
+    "expected_runbook": "rb-redis-cluster-timeout-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-04",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "jwks-rotator",
+    "frame_path": "src/auth/oidc_keyset_ring.go",
+    "query": "Unhandled exception at src/auth/oidc_keyset_ring.go:104 in jwks-rotator: jwt jwks 401 unauthorized token signature rotation oidc keyset",
+    "expected_root_service": "jwks-rotator",
+    "expected_runbook": "rb-jwks-rotation-cache-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-05",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "kafka-event-bus",
+    "frame_path": "src/stream/franz_consumer.go",
+    "query": "Unhandled exception at src/stream/franz_consumer.go:104 in kafka-event-bus: kafka consumer lag partition rebalance offset dlq broker timeout",
+    "expected_root_service": "kafka-event-bus",
+    "expected_runbook": "rb-kafka-consumer-rebalance-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-06",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "edge-envoy",
+    "frame_path": "deploy/envoy/xds-control-plane.yaml",
+    "query": "Unhandled exception at deploy/envoy/xds-control-plane.yaml:104 in edge-envoy: envoy 502 503 504 upstream circuit breaker ingress gateway timeout",
+    "expected_root_service": "edge-envoy",
+    "expected_runbook": "rb-envoy-circuit-breaker-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-07",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "payment-gateway",
+    "frame_path": "src/payments/outbox_fencing_lock.ts",
+    "query": "Unhandled exception at src/payments/outbox_fencing_lock.ts:104 in payment-gateway: payment psp idempotency duplicate charge settlement timeout lock",
+    "expected_root_service": "payment-gateway",
+    "expected_runbook": "rb-payment-idempotency-lock-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-08",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "outbox-relay",
+    "frame_path": "config/cdc-connector.toml",
+    "query": "Unhandled exception at config/cdc-connector.toml:104 in outbox-relay: outbox cdc debezium replication slot wal disk bloat relay lag",
+    "expected_root_service": "outbox-relay",
+    "expected_runbook": "rb-outbox-debezium-slot-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-09",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "webhook-dispatcher",
+    "frame_path": "src/webhooks/token_bucket_relay.py",
+    "query": "Unhandled exception at src/webhooks/token_bucket_relay.py:104 in webhook-dispatcher: webhook retry storm 429 hmac callback backoff queue saturation",
+    "expected_root_service": "webhook-dispatcher",
+    "expected_runbook": "rb-webhook-hmac-retry-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-10",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "checkout-orchestrator",
+    "frame_path": "src/checkout/dag_orchestrator.ts",
+    "query": "Unhandled exception at src/checkout/dag_orchestrator.ts:104 in checkout-orchestrator: checkout cpu threadpool eventloop starvation latency spike timeout",
+    "expected_root_service": "checkout-orchestrator",
+    "expected_runbook": "rb-checkout-threadpool-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-11",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "inventory-allocator",
+    "frame_path": "src/inventory/skip_locked_lease.sql",
+    "query": "Unhandled exception at src/inventory/skip_locked_lease.sql:104 in inventory-allocator: inventory reservation deadlock lock contention oversell warehouse",
+    "expected_root_service": "inventory-allocator",
+    "expected_runbook": "rb-inventory-oversell-lock-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-12",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "fraud-feature-svc",
+    "frame_path": "src/risk/hedged_grpc_client.py",
+    "query": "Unhandled exception at src/risk/hedged_grpc_client.py:104 in fraud-feature-svc: fraud scoring grpc deadline unavailable rst_stream latency",
+    "expected_root_service": "fraud-feature-svc",
+    "expected_runbook": "rb-fraud-grpc-deadline-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-13",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "auth-token-signer",
+    "frame_path": "deploy/spiffe/spire-agent.conf",
+    "query": "Unhandled exception at deploy/spiffe/spire-agent.conf:104 in auth-token-signer: tls mtls certificate x509 handshake expired ssl ca failure",
+    "expected_root_service": "auth-token-signer",
+    "expected_runbook": "rb-auth-mtls-cert-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-14",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "ledger-writer",
+    "frame_path": "migrations/expand_contract_runner.py",
+    "query": "Unhandled exception at migrations/expand_contract_runner.py:104 in ledger-writer: migration alter table lock deadlock exclusive schema ledger",
+    "expected_root_service": "ledger-writer",
+    "expected_runbook": "rb-ledger-migration-lock-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-15",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "otel-collector",
+    "frame_path": "deploy/otel/tail-sampling-pipeline.yaml",
+    "query": "Unhandled exception at deploy/otel/tail-sampling-pipeline.yaml:104 in otel-collector: otel collector oomkilled memory 137 cardinality metrics span",
+    "expected_root_service": "otel-collector",
+    "expected_runbook": "rb-otel-oom-cardinality-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-16",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "rate-limiter",
+    "frame_path": "src/edge/sliding_gcra.lua",
+    "query": "Unhandled exception at src/edge/sliding_gcra.lua:104 in rate-limiter: rate limit 429 burst quota token bucket lua redis",
+    "expected_root_service": "rate-limiter",
+    "expected_runbook": "rb-rate-limiter-burst-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-17",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "risk-ml-scorer",
+    "frame_path": "src/risk_ml_scorer/service.ts",
+    "query": "Unhandled exception at src/risk_ml_scorer/service.ts:104 in risk-ml-scorer: cpu cgroup throttle inference latency grpc timeout risk ml scorer onnx",
+    "expected_root_service": "risk-ml-scorer",
+    "expected_runbook": "rb-risk-scorer-cpu-throttle-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-18",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "cart-state-svc",
+    "frame_path": "src/cart_state_svc/service.ts",
+    "query": "Unhandled exception at src/cart_state_svc/service.ts:104 in cart-state-svc: cart hydration timeout valkey fallback checkout latency",
+    "expected_root_service": "cart-state-svc",
+    "expected_runbook": "rb-cart-hydration-fallback-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-19",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "catalog-service",
+    "frame_path": "src/catalog_service/service.ts",
+    "query": "Unhandled exception at src/catalog_service/service.ts:104 in catalog-service: catalog replica lag sql read fallback stale product price",
+    "expected_root_service": "catalog-service",
+    "expected_runbook": "rb-catalog-read-replica-lag-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-20",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "graphql-federator",
+    "frame_path": "src/graphql_federator/service.ts",
+    "query": "Unhandled exception at src/graphql_federator/service.ts:104 in graphql-federator: graphql subgraph partial failure circuit isolation timeout",
+    "expected_root_service": "graphql-federator",
+    "expected_runbook": "rb-graphql-partial-circuit-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-21",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "web-storefront",
+    "frame_path": "src/web_storefront/service.ts",
+    "query": "Unhandled exception at src/web_storefront/service.ts:104 in web-storefront: storefront 502 bad gateway keepalive upstream reset",
+    "expected_root_service": "web-storefront",
+    "expected_runbook": "rb-web-storefront-502-drain-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-22",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "mobile-bff",
+    "frame_path": "src/mobile_bff/service.ts",
+    "query": "Unhandled exception at src/mobile_bff/service.ts:104 in mobile-bff: mobile bff oidc bearer token refresh apns backoff",
+    "expected_root_service": "mobile-bff",
+    "expected_runbook": "rb-mobile-bff-token-retry-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-23",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "billing-reconciler",
+    "frame_path": "src/billing_reconciler/service.ts",
+    "query": "Unhandled exception at src/billing_reconciler/service.ts:104 in billing-reconciler: billing reconciler settlement batch lock timeout",
+    "expected_root_service": "billing-reconciler",
+    "expected_runbook": "rb-billing-reconciler-batch-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-24",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "merchant-settlement",
+    "frame_path": "src/merchant_settlement/service.ts",
+    "query": "Unhandled exception at src/merchant_settlement/service.ts:104 in merchant-settlement: merchant settlement payout queue ledger commit stall",
+    "expected_root_service": "merchant-settlement",
+    "expected_runbook": "rb-merchant-payout-freeze-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-25",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "search-indexer",
+    "frame_path": "src/search_indexer/service.ts",
+    "query": "Unhandled exception at src/search_indexer/service.ts:104 in search-indexer: search indexer kafka lag bulk mapping elasticsearch opensearch",
+    "expected_root_service": "search-indexer",
+    "expected_runbook": "rb-search-indexer-backpressure-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-26",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "warehouse-sync",
+    "frame_path": "src/warehouse_sync/service.ts",
+    "query": "Unhandled exception at src/warehouse_sync/service.ts:104 in warehouse-sync: warehouse sync fulfillment dlq replay consumer rebalance",
+    "expected_root_service": "warehouse-sync",
+    "expected_runbook": "rb-warehouse-sync-replay-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-27",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "notification-router",
+    "frame_path": "src/notification_router/service.ts",
+    "query": "Unhandled exception at src/notification_router/service.ts:104 in notification-router: notification router email ses bounce delay kafka",
+    "expected_root_service": "notification-router",
+    "expected_runbook": "rb-notification-ses-bounce-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-28",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "email-ses-worker",
+    "frame_path": "src/email_ses_worker/service.ts",
+    "query": "Unhandled exception at src/email_ses_worker/service.ts:104 in email-ses-worker: email ses smtp rate limit otlp exporter backoff",
+    "expected_root_service": "email-ses-worker",
+    "expected_runbook": "rb-email-ses-quota-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-29",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "push-apns-worker",
+    "frame_path": "src/push_apns_worker/service.ts",
+    "query": "Unhandled exception at src/push_apns_worker/service.ts:104 in push-apns-worker: push apns http2 rst_stream telemetry exporter",
+    "expected_root_service": "push-apns-worker",
+    "expected_runbook": "rb-push-apns-http2-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-trace-30",
+    "kind": "stacktrace_and_trace",
+    "window_id": null,
+    "service_hint": "audit-trail-sink",
+    "frame_path": "src/audit_trail_sink/service.ts",
+    "query": "Unhandled exception at src/audit_trail_sink/service.ts:104 in audit-trail-sink: audit trail sink kafka partition lag compliance",
+    "expected_root_service": "audit-trail-sink",
+    "expected_runbook": "rb-audit-trail-s3-flush-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-01",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "risk-ml-scorer",
+    "query": "Degraded SLA alert: cpu cgroup throttle inference latency grpc timeout risk ml scorer onnx",
+    "expected_root_service": "risk-ml-scorer",
+    "expected_runbook": "rb-risk-scorer-cpu-throttle-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-02",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Degraded SLA alert: cart hydration timeout valkey fallback checkout latency",
+    "expected_root_service": "cart-state-svc",
+    "expected_runbook": "rb-cart-hydration-fallback-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-03",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "catalog-service",
+    "query": "Degraded SLA alert: catalog replica lag sql read fallback stale product price",
+    "expected_root_service": "catalog-service",
+    "expected_runbook": "rb-catalog-read-replica-lag-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-04",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Degraded SLA alert: graphql subgraph partial failure circuit isolation timeout",
+    "expected_root_service": "graphql-federator",
+    "expected_runbook": "rb-graphql-partial-circuit-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-05",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "web-storefront",
+    "query": "Degraded SLA alert: storefront 502 bad gateway keepalive upstream reset",
+    "expected_root_service": "web-storefront",
+    "expected_runbook": "rb-web-storefront-502-drain-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-06",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Degraded SLA alert: mobile bff oidc bearer token refresh apns backoff",
+    "expected_root_service": "mobile-bff",
+    "expected_runbook": "rb-mobile-bff-token-retry-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-07",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "billing-reconciler",
+    "query": "Degraded SLA alert: billing reconciler settlement batch lock timeout",
+    "expected_root_service": "billing-reconciler",
+    "expected_runbook": "rb-billing-reconciler-batch-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-08",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Degraded SLA alert: merchant settlement payout queue ledger commit stall",
+    "expected_root_service": "merchant-settlement",
+    "expected_runbook": "rb-merchant-payout-freeze-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-09",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "search-indexer",
+    "query": "Degraded SLA alert: search indexer kafka lag bulk mapping elasticsearch opensearch",
+    "expected_root_service": "search-indexer",
+    "expected_runbook": "rb-search-indexer-backpressure-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-10",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Degraded SLA alert: warehouse sync fulfillment dlq replay consumer rebalance",
+    "expected_root_service": "warehouse-sync",
+    "expected_runbook": "rb-warehouse-sync-replay-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-11",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "notification-router",
+    "query": "Degraded SLA alert: notification router email ses bounce delay kafka",
+    "expected_root_service": "notification-router",
+    "expected_runbook": "rb-notification-ses-bounce-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-12",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Degraded SLA alert: email ses smtp rate limit otlp exporter backoff",
+    "expected_root_service": "email-ses-worker",
+    "expected_runbook": "rb-email-ses-quota-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-13",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "push-apns-worker",
+    "query": "Degraded SLA alert: push apns http2 rst_stream telemetry exporter",
+    "expected_root_service": "push-apns-worker",
+    "expected_runbook": "rb-push-apns-http2-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-14",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Degraded SLA alert: audit trail sink kafka partition lag compliance",
+    "expected_root_service": "audit-trail-sink",
+    "expected_runbook": "rb-audit-trail-s3-flush-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-15",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "metrics-aggregator",
+    "query": "Degraded SLA alert: metrics aggregator prometheus cardinality oom relabel",
+    "expected_root_service": "metrics-aggregator",
+    "expected_runbook": "rb-metrics-cardinality-drop-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-16",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Degraded SLA alert: tax compliance nexus calculation cache otlp span",
+    "expected_root_service": "tax-compliance-svc",
+    "expected_runbook": "rb-tax-compliance-cache-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-17",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "pricing-promotion-svc",
+    "query": "Degraded SLA alert: pricing promotion gc pause heap rss memory leak",
+    "expected_root_service": "pricing-promotion-svc",
+    "expected_runbook": "rb-pricing-promo-heap-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-18",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Degraded SLA alert: invoice pdf renderer timeout memory queue",
+    "expected_root_service": "invoice-renderer",
+    "expected_runbook": "rb-invoice-pdf-worker-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-19",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "cdn-purger",
+    "query": "Degraded SLA alert: cdn purge cache invalidation stale edge burst",
+    "expected_root_service": "cdn-purger",
+    "expected_runbook": "rb-cdn-purge-storm-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-20",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Degraded SLA alert: feature flag rollout targeting snapshot fallback cache",
+    "expected_root_service": "feature-flag-svc",
+    "expected_runbook": "rb-feature-flag-poll-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-21",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "cdn-purger",
+    "query": "Degraded SLA alert: cdn-purger readiness probe liveness http 503 thread saturation memory",
+    "expected_root_service": "cdn-purger",
+    "expected_runbook": "rb-cdn-purger-health-probe-01",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-22",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Degraded SLA alert: web-storefront readiness probe liveness http 503 thread saturation memory",
+    "expected_root_service": "web-storefront",
+    "expected_runbook": "rb-web-storefront-health-probe-02",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-23",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "mobile-bff",
+    "query": "Degraded SLA alert: mobile-bff readiness probe liveness http 503 thread saturation memory",
+    "expected_root_service": "mobile-bff",
+    "expected_runbook": "rb-mobile-bff-health-probe-03",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-24",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Degraded SLA alert: graphql-federator readiness probe liveness http 503 thread saturation memory",
+    "expected_root_service": "graphql-federator",
+    "expected_runbook": "rb-graphql-federator-health-probe-04",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-25",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "HTTP 504 timeout at checkout confirm without pool error string",
+    "expected_root_service": "checkout-orchestrator",
+    "expected_runbook": "rb-checkout-threadpool-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-26",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Elevated 502 responses on storefront after upstream deploy",
+    "expected_root_service": "web-storefront",
+    "expected_runbook": "rb-web-storefront-502-drain-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-27",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Intermittent 401 unauthorized bearer failure on mobile gateway",
+    "expected_root_service": "jwks-rotator",
+    "expected_runbook": "rb-jwks-rotation-cache-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-28",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Slow order writes and lock contention across settlement jobs",
+    "expected_root_service": "ledger-writer",
+    "expected_runbook": "rb-ledger-migration-lock-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-29",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "Event stream consumer offset commit stall on fulfillment",
+    "expected_root_service": "kafka-event-bus",
+    "expected_runbook": "rb-kafka-consumer-rebalance-v2",
+    "trap_runbook": null
+  },
+  {
+    "case_id": "bench-adv-30",
+    "kind": "adversarial_ambiguous",
+    "window_id": null,
+    "service_hint": "",
+    "query": "High latency on cart hydration and rate limiter fallback",
+    "expected_root_service": "session-redis",
+    "expected_runbook": "rb-redis-cluster-timeout-v2",
+    "trap_runbook": null
+  }
+]
