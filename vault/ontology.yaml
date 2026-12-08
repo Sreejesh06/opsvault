@@ -1,0 +1,203 @@
+schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+id: opsvault-sre-graph
+version: '1'
+nodes:
+  Service:
+    label: Service
+    properties:
+      name:
+        type: STRING
+        key: true
+      tier:
+        type: STRING
+      owner:
+        type: STRING
+      body:
+        type: STRING
+    extensions:
+      indexes:
+        service_tier:
+          type: RANGE
+          labels:
+          - Service
+          properties:
+          - tier
+  Runbook:
+    label: Runbook
+    properties:
+      name:
+        type: STRING
+        key: true
+      title:
+        type: STRING
+      drift_status:
+        type: STRING
+      severity:
+        type: STRING
+      last_verified_epoch:
+        type: INTEGER
+      body:
+        type: STRING
+    extensions:
+      indexes:
+        runbook_drift:
+          type: RANGE
+          labels:
+          - Runbook
+          properties:
+          - drift_status
+        runbook_fts:
+          type: FULLTEXT
+          labels:
+          - Runbook
+          properties:
+          - body
+  CodePath:
+    label: CodePath
+    properties:
+      name:
+        type: STRING
+        key: true
+      path:
+        type: STRING
+      exists_at_head:
+        type: BOOLEAN
+      replaced_by:
+        type: STRING
+      body:
+        type: STRING
+  ConfigVar:
+    label: ConfigVar
+    properties:
+      name:
+        type: STRING
+        key: true
+      active_at_head:
+        type: BOOLEAN
+      breaking:
+        type: BOOLEAN
+      replaced_by:
+        type: STRING
+      body:
+        type: STRING
+  Commit:
+    label: Commit
+    properties:
+      name:
+        type: STRING
+        key: true
+      sha:
+        type: STRING
+      author:
+        type: STRING
+      epoch:
+        type: INTEGER
+      message:
+        type: STRING
+      body:
+        type: STRING
+  Incident:
+    label: Incident
+    properties:
+      name:
+        type: STRING
+        key: true
+      title:
+        type: STRING
+      severity:
+        type: STRING
+      mttr_minutes:
+        type: INTEGER
+      epoch:
+        type: INTEGER
+      body:
+        type: STRING
+  Alert:
+    label: Alert
+    properties:
+      name:
+        type: STRING
+        key: true
+      window_id:
+        type: STRING
+      fingerprint:
+        type: STRING
+      symptom:
+        type: STRING
+      severity:
+        type: STRING
+      source:
+        type: STRING
+      occurrence_count:
+        type: INTEGER
+      epoch:
+        type: INTEGER
+      body:
+        type: STRING
+relationships:
+  DEPENDS_ON:
+    type: DEPENDS_ON
+    from:
+      node: Service
+    to:
+      node: Service
+  GUARDS:
+    type: GUARDS
+    from:
+      node: Runbook
+    to:
+      node: Service
+  REFERENCES_PATH:
+    type: REFERENCES_PATH
+    from:
+      node: Runbook
+    to:
+      node: CodePath
+  REFERENCES_VAR:
+    type: REFERENCES_VAR
+    from:
+      node: Runbook
+    to:
+      node: ConfigVar
+  DEPLOYED_TO:
+    type: DEPLOYED_TO
+    from:
+      node: Commit
+    to:
+      node: Service
+  TOUCHED_PATH:
+    type: TOUCHED_PATH
+    from:
+      node: Commit
+    to:
+      node: CodePath
+  CHANGED_VAR:
+    type: CHANGED_VAR
+    from:
+      node: Commit
+    to:
+      node: ConfigVar
+  CAUSED_BY:
+    type: CAUSED_BY
+    from:
+      node: Incident
+    to:
+      node: Commit
+  RESOLVED_WITH:
+    type: RESOLVED_WITH
+    from:
+      node: Incident
+    to:
+      node: Runbook
+  IMPACTED_SERVICE:
+    type: IMPACTED_SERVICE
+    from:
+      node: Incident
+    to:
+      node: Service
+  FIRED_ON:
+    type: FIRED_ON
+    from:
+      node: Alert
+    to:
+      node: Service
