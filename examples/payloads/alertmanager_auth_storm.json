@@ -1,0 +1,61 @@
+{
+  "receiver": "opsvault-webhook",
+  "status": "firing",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "EdgeIngress401Burst",
+        "service": "edge-envoy",
+        "severity": "critical"
+      },
+      "annotations": {
+        "summary": "401 Unauthorized spike across external API routes (38% error rate)"
+      }
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "WebSessionInvalidKid",
+        "service": "web-storefront",
+        "severity": "critical"
+      },
+      "annotations": {
+        "summary": "User session validation failing with invalid kid signature"
+      }
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "MobileOidcBearerRejected",
+        "service": "mobile-bff",
+        "severity": "critical"
+      },
+      "annotations": {
+        "summary": "OIDC bearer verification rejected for active mobile tokens"
+      }
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "AuthKeysetRingMismatch",
+        "service": "auth-token-signer",
+        "severity": "critical"
+      },
+      "annotations": {
+        "summary": "Keyset ring mismatch during active signing rotation"
+      }
+    },
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "JwksPrematureKidPurge",
+        "service": "jwks-rotator",
+        "severity": "high"
+      },
+      "annotations": {
+        "summary": "Premature previous-kid purge in oidc_keyset_ring.go"
+      }
+    }
+  ]
+}

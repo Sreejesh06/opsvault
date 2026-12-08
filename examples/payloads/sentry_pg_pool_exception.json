@@ -1,0 +1,35 @@
+{
+  "event_id": "9f8e7d6c5b4a3210",
+  "platform": "node",
+  "level": "error",
+  "tags": {
+    "service": "payment-gateway",
+    "env": "production"
+  },
+  "extra": {
+    "dsn": "postgres://payments_rw:prod_secret_9821@pg-primary.internal:5432/orders",
+    "authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJvbmNhbGwifQ.fakeSig123"
+  },
+  "exception": {
+    "values": [
+      {
+        "type": "TimeoutError",
+        "value": "Knex/PgPool: Timeout acquiring client after 5000ms (remaining connection slots reserved)",
+        "stacktrace": {
+          "frames": [
+            {
+              "filename": "src/payments/capture.ts",
+              "function": "captureOrderPayment",
+              "lineno": 142
+            },
+            {
+              "filename": "/app/src/db/pg_pool.ts",
+              "function": "acquirePooledConnection",
+              "lineno": 88
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

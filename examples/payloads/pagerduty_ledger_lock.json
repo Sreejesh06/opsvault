@@ -1,0 +1,15 @@
+{
+  "routing_key": "pd-opsvault-payments-01",
+  "event_action": "trigger",
+  "payload": {
+    "summary": "Double-entry ledger commit queue blocked > 9000ms waiting on AccessExclusiveLock behind ALTER TABLE",
+    "source": "payment-gateway",
+    "component": "ledger-writer",
+    "severity": "critical",
+    "custom_details": {
+      "service": "payment-gateway",
+      "upstream_hint": "ledger-writer",
+      "blocked_pid": 4812
+    }
+  }
+}

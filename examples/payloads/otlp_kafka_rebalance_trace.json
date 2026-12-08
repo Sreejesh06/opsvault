@@ -1,0 +1,60 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          { "key": "service.name", "value": { "stringValue": "warehouse-sync" } }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "name": "fulfillment.dispatch.consume",
+              "status": { "code": 2, "message": "Consumer rebalance loop stalled warehouse-sync" },
+              "attributes": [
+                { "key": "exception.message", "value": { "stringValue": "Fulfillment dispatch events stalled in consumer rebalance" } }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          { "key": "service.name", "value": { "stringValue": "outbox-relay" } }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "name": "kafka.produce.orders.events",
+              "status": { "code": 2, "message": "Kafka produce ack timeout on orders.events partition 4" },
+              "attributes": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "resource": {
+        "attributes": [
+          { "key": "service.name", "value": { "stringValue": "kafka-event-bus" } }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "spans": [
+            {
+              "name": "coordinator.rebalance",
+              "status": { "code": 2, "message": "Group coordinator rebalance loop under CONSUMER_HEARTBEAT_DEADLINE_MS" },
+              "attributes": []
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
