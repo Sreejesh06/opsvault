@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opsvault"
+version = "0.1.0"
+description = "Embedded Markdown-Vault and causal graph triage engine for SRE alert storms and runbook drift, powered by Relate by Neo4j."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+  "relate-db==1.6.0",
+  "click>=8.1.0",
+  "pyyaml>=6.0",
+  "rich>=13.7.0",
+  "mcp>=1.2.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
+
+[project.scripts]
+opsvault = "opsvault.cli:main"
+opsvault-mcp = "opsvault.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
