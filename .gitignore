@@ -1,0 +1,30 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Node / Web
+web/node_modules/
+web/dist/
+*.tsbuildinfo
+
+# OS
+.DS_Store
+
+# Relate sidecar lock/index files inside the committed Markdown vault
+vault/.relate/
+vault/.relate.lock
+vault/.relate.writer
+vault/*/index.md
+vault/*/log.md
+vault/index.md
+vault/log.md
