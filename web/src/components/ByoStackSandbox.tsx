@@ -94,30 +94,32 @@ export const ByoStackSandbox: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex flex-col flex-1 h-full bg-[#18191E]">
-      {/* Top Bar */}
-      <div className="px-4 py-2.5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2 bg-[#18191E]">
-        <div className="flex items-center gap-2 text-xs text-[#F2F3F5] font-medium">
-          <IconLayers size={14} className="text-[#E59A59]" />
-          <span>Bring Your Own Stack WASM compiler</span>
-          <span className="text-[#71717A] font-normal hidden sm:inline">
-            · Client-side RelateDb compilation with zero telemetry uploads
-          </span>
+    <div className="panel-fade flex flex-col flex-1 h-full bg-[#18191E]">
+      {/* Header */}
+      <div className="px-4 py-3 border-b border-white/[0.075] flex flex-wrap items-center justify-between gap-3 bg-[#18191E]">
+        <div className="space-y-0.5">
+          <div className="flex items-center gap-2">
+            <IconLayers size={15} className="text-[#E59A59]" />
+            <h2 className="studio-view-title">Analyze your own Docker Compose &amp; runbooks</h2>
+          </div>
+          <p className="text-[12.5px] text-[#A1A1AA]">
+            Compiles locally in WebAssembly — your files never leave this browser tab.
+          </p>
         </div>
         <button
           type="button"
           onClick={() => runCompile()}
-          className="inline-flex items-center gap-1.5 rounded-md bg-[#EDEDEF] hover:bg-white px-3 py-1 text-xs font-medium text-[#141519] transition-colors duration-150"
+          className="btn-press inline-flex items-center gap-1.5 rounded-md bg-[#F4F4F6] hover:bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-[#131417]"
         >
-          <IconLayers size={12} /> Compile stack into Relate WASM
+          <IconLayers size={13} /> Analyze stack
         </button>
       </div>
 
       {/* Main Split IDE */}
-      <div className="grid lg:grid-cols-[1.02fr_0.98fr] divide-y lg:divide-y-0 lg:divide-x divide-white/[0.07] flex-1">
+      <div className="grid lg:grid-cols-[1.02fr_0.98fr] divide-y lg:divide-y-0 lg:divide-x divide-white/[0.075] flex-1">
         {/* Left: File-Tabbed Editor */}
         <div className="flex flex-col bg-[#15161B]">
-          <div className="px-3 py-1.5 border-b border-white/[0.07] bg-[#18191E] flex items-center gap-1 text-xs font-mono">
+          <div className="px-3 py-2 border-b border-white/[0.075] bg-[#18191E] flex items-center gap-1 text-[12px] font-mono">
             {(
               [
                 { id: 'compose', label: 'docker-compose.yml' },
@@ -129,10 +131,10 @@ export const ByoStackSandbox: React.FC = () => {
                 key={f.id}
                 type="button"
                 onClick={() => setActiveFile(f.id)}
-                className={`px-2.5 py-1 rounded-[5px] transition-colors duration-150 ${
+                className={`btn-press px-2.5 py-1 rounded-[6px] ${
                   activeFile === f.id
-                    ? 'bg-[#262932] text-[#F2F3F5]'
-                    : 'text-[#71717A] hover:text-[#A1A1AA]'
+                    ? 'bg-[#262932] text-[#F4F4F6]'
+                    : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
                 }`}
               >
                 {f.label}
@@ -140,10 +142,10 @@ export const ByoStackSandbox: React.FC = () => {
             ))}
           </div>
 
-          <div className="flex-1 p-3.5 flex flex-col">
+          <div className="flex-1 p-4 flex flex-col">
             <div className={activeFile === 'compose' ? 'flex-1 flex flex-col' : 'hidden'}>
-              <label htmlFor="byo-compose-yaml" className="text-[11px] font-mono text-[#71717A] mb-1.5">
-                docker-compose.yml service dependency graph
+              <label htmlFor="byo-compose-yaml" className="text-[12px] font-medium text-[#A1A1AA] mb-1.5">
+                Service dependency graph (docker-compose.yml)
               </label>
               <textarea
                 id="byo-compose-yaml"
@@ -152,13 +154,13 @@ export const ByoStackSandbox: React.FC = () => {
                 value={composeYaml}
                 onChange={(e) => setComposeYaml(e.target.value)}
                 spellCheck={false}
-                className="flex-1 w-full rounded-md border border-white/[0.08] bg-[#18191E] p-3 text-xs font-mono text-[#3ECF8E] focus:outline-none focus:border-[#E59A59]"
+                className="flex-1 w-full rounded-lg border border-white/[0.09] bg-[#18191E] p-3 text-[12px] font-mono text-[#3ECF8E] focus:outline-none focus:border-[#E59A59]"
               />
             </div>
 
             <div className={activeFile === 'env' ? 'flex-1 flex flex-col' : 'hidden'}>
-              <label htmlFor="byo-env-text" className="text-[11px] font-mono text-[#71717A] mb-1.5">
-                .env keys (raw values are stripped before entering WASM)
+              <label htmlFor="byo-env-text" className="text-[12px] font-medium text-[#A1A1AA] mb-1.5">
+                Environment variable keys (values stripped automatically)
               </label>
               <textarea
                 id="byo-env-text"
@@ -167,13 +169,13 @@ export const ByoStackSandbox: React.FC = () => {
                 value={envText}
                 onChange={(e) => setEnvText(e.target.value)}
                 spellCheck={false}
-                className="flex-1 w-full rounded-md border border-white/[0.08] bg-[#18191E] p-3 text-xs font-mono text-[#E59A59] focus:outline-none focus:border-[#E59A59]"
+                className="flex-1 w-full rounded-lg border border-white/[0.09] bg-[#18191E] p-3 text-[12px] font-mono text-[#E59A59] focus:outline-none focus:border-[#E59A59]"
               />
             </div>
 
             <div className={activeFile === 'runbooks' ? 'flex-1 flex flex-col' : 'hidden'}>
-              <label htmlFor="byo-runbook-md" className="text-[11px] font-mono text-[#71717A] mb-1.5">
-                Markdown runbooks referencing env keys and handlers
+              <label htmlFor="byo-runbook-md" className="text-[12px] font-medium text-[#A1A1AA] mb-1.5">
+                Markdown runbooks referencing env keys and files
               </label>
               <textarea
                 id="byo-runbook-md"
@@ -182,80 +184,78 @@ export const ByoStackSandbox: React.FC = () => {
                 value={runbookMd}
                 onChange={(e) => setRunbookMd(e.target.value)}
                 spellCheck={false}
-                className="flex-1 w-full rounded-md border border-white/[0.08] bg-[#18191E] p-3 text-xs font-mono text-[#F2F3F5] focus:outline-none focus:border-[#E59A59]"
+                className="flex-1 w-full rounded-lg border border-white/[0.09] bg-[#18191E] p-3 text-[12px] font-mono text-[#F4F4F6] focus:outline-none focus:border-[#E59A59]"
               />
             </div>
 
             {compileError && (
-              <div className="mt-3 rounded-md border border-[#F06E6E]/40 bg-[#F06E6E]/10 p-2.5 text-xs font-mono text-[#F06E6E]">
+              <div className="mt-3 rounded-lg border border-[#F06E6E]/40 bg-[#F06E6E]/10 p-2.5 text-[12px] text-[#F06E6E]">
                 {compileError}
               </div>
             )}
           </div>
         </div>
 
-        {/* Right: Compiled Analysis + Live Cypher Runner */}
-        <div className="flex flex-col bg-[#1B1D23] divide-y divide-white/[0.07]">
+        {/* Right: Compiled Results + Query Runner */}
+        <div className="flex flex-col bg-[#1B1D23] divide-y divide-white/[0.075]">
           {compiled && (
             <>
-              {/* Summary Strip */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.07] bg-[#18191E]">
-                <div className="px-3.5 py-2.5">
-                  <div className="text-[11px] text-[#71717A]">Compiled graph</div>
-                  <div className="text-xs font-mono font-medium text-[#F2F3F5] tabular-nums mt-0.5">
-                    {compiled.nodeCount} nodes · {compiled.edgeCount} deps
+              <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.075] bg-[#18191E]">
+                <div className="px-3.5 py-3">
+                  <div className="text-[11.5px] font-medium text-[#71717A]">Mapped services</div>
+                  <div className="kpi-number text-[#F4F4F6] mt-0.5">{compiled.services.length}</div>
+                  <div className="text-[11px] text-[#3ECF8E] tabular-nums">
+                    {compiled.edgeCount} deps · {compiled.elapsedMs} ms
                   </div>
-                  <div className="text-[10.5px] font-mono text-[#3ECF8E] tabular-nums">{compiled.elapsedMs} ms</div>
                 </div>
-                <div className="px-3.5 py-2.5">
-                  <div className="text-[11px] text-[#71717A]">Top SPOF</div>
-                  <div className="text-xs font-mono font-medium text-[#E59A59] truncate mt-0.5">
+                <div className="px-3.5 py-3">
+                  <div className="text-[11.5px] font-medium text-[#71717A]">Single point of failure</div>
+                  <div className="text-[14px] font-semibold text-[#E59A59] truncate mt-1">
                     {compiled.spofServices[0]?.name ?? 'None'}
                   </div>
-                  <div className="text-[10.5px] font-mono text-[#71717A] tabular-nums">
-                    {compiled.spofServices[0]?.downstreamDependents ?? 0} callers
+                  <div className="text-[11px] text-[#A1A1AA] tabular-nums">
+                    {compiled.spofServices[0]?.downstreamDependents ?? 0} dependent callers
                   </div>
                 </div>
-                <div className="px-3.5 py-2.5">
-                  <div className="text-[11px] text-[#71717A]">Missing-env drift</div>
-                  <div className="text-xs font-mono font-medium text-[#F06E6E] tabular-nums mt-0.5">
-                    {compiled.driftFindings.length} broken var(s)
+                <div className="px-3.5 py-3">
+                  <div className="text-[11.5px] font-medium text-[#71717A]">Missing env variables</div>
+                  <div className={`kpi-number mt-0.5 ${compiled.driftFindings.length > 0 ? 'text-[#F06E6E]' : 'text-[#3ECF8E]'}`}>
+                    {compiled.driftFindings.length}
                   </div>
+                  <div className="text-[11px] text-[#A1A1AA]">Referenced in runbooks</div>
                 </div>
-                <div className="px-3.5 py-2.5">
-                  <div className="text-[11px] text-[#71717A]">Blind spots</div>
-                  <div className="text-xs font-mono font-medium text-[#F2F3F5] tabular-nums mt-0.5">
-                    {compiled.unguardedServices.length} unguarded
-                  </div>
+                <div className="px-3.5 py-3">
+                  <div className="text-[11.5px] font-medium text-[#71717A]">Services without runbooks</div>
+                  <div className="kpi-number text-[#F4F4F6] mt-0.5">{compiled.unguardedServices.length}</div>
+                  <div className="text-[11px] text-[#A1A1AA]">Coverage gaps</div>
                 </div>
               </div>
 
-              {/* Drift & SPOF List */}
               <div className="p-4 space-y-2.5">
                 {compiled.driftFindings.map((d, idx) => (
                   <div
                     key={`${d.runbook}-${d.missingVar}-${idx}`}
-                    className="rounded-md border border-[#F06E6E]/35 bg-[#F06E6E]/10 px-3 py-2 text-xs font-mono flex items-start gap-2"
+                    className="rounded-lg border border-[#F06E6E]/35 bg-[#F06E6E]/10 px-3 py-2 text-[12px] flex items-start gap-2"
                   >
-                    <IconAlert size={13} className="text-[#F06E6E] shrink-0 mt-0.5" />
-                    <span>
-                      <strong className="text-[#F2F3F5]">{d.runbook}</strong> ({d.service}) references{' '}
-                      <span className="text-[#F06E6E]">{d.missingVar}</span> — missing from <code className="text-[#A1A1AA]">.env</code>
+                    <IconAlert size={14} className="text-[#F06E6E] shrink-0 mt-0.5" />
+                    <span className="text-[#F4F4F6]">
+                      <strong>{d.runbook}</strong> ({d.service}) still mentions{' '}
+                      <code className="text-[#F06E6E]">{d.missingVar}</code> — missing from <code>.env</code>.
                     </span>
                   </div>
                 ))}
 
-                <div className="rounded-md border border-white/[0.07] bg-[#15161B] divide-y divide-white/[0.06]">
+                <div className="rounded-lg border border-white/[0.08] bg-[#15161B] divide-y divide-white/[0.06]">
                   {compiled.services.map((s) => (
                     <div
                       key={s.name}
-                      className="flex items-center justify-between px-3 py-1.5 text-xs font-mono"
+                      className="flex items-center justify-between px-3 py-2 text-[12.5px]"
                     >
-                      <span className="text-[#F2F3F5]">{s.name}</span>
-                      <span className="text-[#71717A] tabular-nums">
-                        callers <strong className="text-[#E59A59]">{s.downstreamDependents}</strong> · runbooks{' '}
-                        <strong className={s.runbookCount === 0 ? 'text-[#F06E6E]' : 'text-[#3ECF8E]'}>
-                          {s.runbookCount}
+                      <span className="font-medium text-[#F4F4F6]">{s.name}</span>
+                      <span className="text-[#A1A1AA] tabular-nums text-[12px]">
+                        <strong className="text-[#E59A59] font-medium">{s.downstreamDependents}</strong> callers ·{' '}
+                        <strong className={`font-medium ${s.runbookCount === 0 ? 'text-[#F06E6E]' : 'text-[#3ECF8E]'}`}>
+                          {s.runbookCount === 0 ? '0 runbooks' : `${s.runbookCount} runbook(s)`}
                         </strong>
                       </span>
                     </div>
@@ -263,14 +263,14 @@ export const ByoStackSandbox: React.FC = () => {
                 </div>
               </div>
 
-              {/* Custom Stack Cypher Runner */}
+              {/* Query Runner */}
               <div className="p-4 space-y-2.5 flex-1">
                 <div className="flex items-center justify-between">
-                  <label htmlFor="byo-cypher-input" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#F2F3F5]">
-                    <IconTerminal size={13} className="text-[#3ECF8E]" /> Query your compiled stack
+                  <label htmlFor="byo-cypher-input" className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#F4F4F6]">
+                    <IconTerminal size={13} className="text-[#3ECF8E]" /> Query your compiled graph
                   </label>
                   {cypherRes && (
-                    <span className="text-[11px] font-mono text-[#71717A] tabular-nums">
+                    <span className="text-[11.5px] text-[#71717A] tabular-nums">
                       {cypherRes.elapsedMs.toFixed(2)} ms
                     </span>
                   )}
@@ -283,42 +283,42 @@ export const ByoStackSandbox: React.FC = () => {
                   value={cypher}
                   onChange={(e) => setCypher(e.target.value)}
                   spellCheck={false}
-                  className="w-full rounded-md border border-white/[0.08] bg-[#15161B] p-2.5 text-xs font-mono text-[#3ECF8E] focus:outline-none focus:border-[#E59A59]"
+                  className="w-full rounded-lg border border-white/[0.09] bg-[#15161B] p-2.5 text-[12px] font-mono text-[#3ECF8E] focus:outline-none focus:border-[#E59A59]"
                 />
 
                 <div className="flex items-center justify-between gap-2">
                   <button
                     type="button"
                     onClick={() => setCypherRes(compiled.runCustomCypher(cypher))}
-                    className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-[#18191E] hover:border-[#3ECF8E]/50 px-3 py-1 text-xs font-mono text-[#F2F3F5] transition-colors duration-150"
+                    className="btn-press inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-[#18191E] hover:border-[#3ECF8E]/50 px-3 py-1.5 text-[12px] font-medium text-[#F4F4F6]"
                   >
-                    <IconPlay size={11} /> Run Cypher on custom stack
+                    <IconPlay size={11} /> Run query
                   </button>
-                  <span className="inline-flex items-center gap-1 text-[11px] text-[#71717A]">
-                    <IconCheck size={12} className="text-[#3ECF8E]" /> Browser-isolated
+                  <span className="inline-flex items-center gap-1 text-[11.5px] text-[#71717A]">
+                    <IconCheck size={12} className="text-[#3ECF8E]" /> Local browser sandbox
                   </span>
                 </div>
 
                 {cypherRes?.error ? (
-                  <div className="rounded-md border border-[#F06E6E]/40 bg-[#F06E6E]/10 p-2.5 text-xs font-mono text-[#F06E6E]">
+                  <div className="rounded-lg border border-[#F06E6E]/40 bg-[#F06E6E]/10 p-2.5 text-[12px] font-mono text-[#F06E6E]">
                     {cypherRes.error}
                   </div>
                 ) : (
                   cypherRes && (
-                    <div className="overflow-x-auto rounded-md border border-white/[0.07] bg-[#15161B]">
-                      <table className="w-full text-left font-mono text-xs">
-                        <thead className="border-b border-white/[0.07] text-[#71717A]">
+                    <div className="overflow-x-auto rounded-lg border border-white/[0.08] bg-[#15161B]">
+                      <table className="w-full text-left text-[12px]">
+                        <thead className="border-b border-white/[0.075] text-[#71717A] font-medium">
                           <tr>
                             {cypherRes.columns.map((c) => (
-                              <th key={c} className="px-2.5 py-1.5 font-medium">{c}</th>
+                              <th key={c} className="px-3 py-1.5 font-medium">{c}</th>
                             ))}
                           </tr>
                         </thead>
-                        <tbody className="divide-y divide-white/[0.05]">
+                        <tbody className="divide-y divide-white/[0.05] font-mono text-[11.5px]">
                           {cypherRes.rows.map((row, rIdx) => (
                             <tr key={rIdx} className="hover:bg-white/[0.025]">
                               {cypherRes.columns.map((c) => (
-                                <td key={c} className="px-2.5 py-1.5 text-[#A1A1AA] whitespace-nowrap">
+                                <td key={c} className="px-3 py-1.5 text-[#D4D4D8] whitespace-nowrap">
                                   {typeof row[c] === 'object' ? JSON.stringify(row[c]) : String(row[c] ?? '')}
                                 </td>
                               ))}

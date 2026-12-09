@@ -47,17 +47,19 @@ export const OutageReplayBar: React.FC<Props> = ({
     activeWaveStep !== null ? triage.orderedCascadeWave[activeWaveStep] ?? null : null;
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2.5">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#E59A59]">
-          <IconMoon size={12} />
-          03:14 AM flight recorder
+    <div className="px-4 py-2 border-t border-white/[0.07] bg-[#16171C] flex flex-wrap items-center justify-between gap-2.5">
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#E59A59]">
+          <IconMoon size={13} />
+          Cascade timeline
         </span>
 
-        <div className="inline-flex items-center rounded-md border border-white/[0.08] bg-[#18191E] p-0.5 gap-0.5">
+        <div className="inline-flex flex-wrap items-center rounded-lg border border-white/[0.08] bg-[#18191E] p-0.5 gap-0.5">
           {triage.orderedCascadeWave.map((wave, idx) => {
             const isCurrent = activeWaveStep === idx;
             const isReached = activeWaveStep !== null && idx <= activeWaveStep;
+            const stepLabel =
+              wave.hop === 0 ? 'Origin (0s)' : `Wave ${wave.hop} (+${wave.hop * 18}s)`;
             return (
               <button
                 key={wave.hop}
@@ -66,24 +68,24 @@ export const OutageReplayBar: React.FC<Props> = ({
                   setPlaying(false);
                   onChangeWaveStep(isCurrent ? null : idx);
                 }}
-                className={`rounded-[4px] px-2 py-0.5 text-[11px] font-mono tabular-nums transition-colors duration-150 ${
+                className={`btn-press rounded-[5px] px-2.5 py-0.5 text-[11.5px] font-medium tabular-nums ${
                   isCurrent
-                    ? 'bg-[#E59A59]/20 text-[#F2F3F5]'
+                    ? 'bg-[#E59A59]/20 text-[#F4F4F6]'
                     : isReached
                       ? 'bg-[#3ECF8E]/15 text-[#3ECF8E]'
-                      : 'text-[#71717A] hover:text-[#A1A1AA]'
+                      : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
                 }`}
               >
-                T+{wave.hop * 18}s · H{wave.hop} ({wave.services.length})
+                {stepLabel}
               </button>
             );
           })}
         </div>
 
-        <span className="text-[11px] font-mono text-[#71717A] tabular-nums hidden xl:inline">
+        <span className="text-[12px] text-[#71717A] hidden xl:inline">
           {currentWave
-            ? `Replay T+${currentWave.hop * 18}s (Hop ${currentWave.hop}): ${currentWave.services.join(', ')}`
-            : `${triage.teamsSparedWakeup} team(s) spared · owner ${triage.rootOwnerTeam}`}
+            ? `${currentWave.services.length} affected service(s) at +${currentWave.hop * 18}s`
+            : `${triage.teamsSparedWakeup} downstream teams muted · only ${triage.rootOwnerTeam} paged`}
         </span>
       </div>
 
@@ -100,10 +102,10 @@ export const OutageReplayBar: React.FC<Props> = ({
               setPlaying(true);
             }
           }}
-          className="inline-flex items-center gap-1.5 rounded-md bg-[#EDEDEF] hover:bg-white px-2.5 py-1 text-[11px] font-medium text-[#141519] transition-colors duration-150"
+          className="btn-press inline-flex items-center gap-1.5 rounded-md bg-[#F4F4F6] hover:bg-white px-3 py-1 text-[12px] font-medium text-[#131417]"
         >
           {playing ? <IconPause size={11} /> : <IconPlay size={11} />}
-          {playing ? 'Pause' : 'Replay cascade'}
+          {playing ? 'Pause' : 'Play timeline'}
         </button>
         <button
           type="button"
@@ -111,7 +113,7 @@ export const OutageReplayBar: React.FC<Props> = ({
             setPlaying(false);
             onChangeWaveStep(null);
           }}
-          className="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-[#18191E] hover:border-white/20 px-2 py-1 text-[11px] text-[#A1A1AA] hover:text-[#F2F3F5] transition-colors duration-150"
+          className="btn-press inline-flex items-center gap-1 rounded-md border border-white/[0.09] bg-[#18191E] hover:border-white/25 px-2.5 py-1 text-[12px] text-[#A1A1AA] hover:text-[#F4F4F6]"
         >
           <IconRollback size={11} /> Reset
         </button>

@@ -12,9 +12,9 @@ Evaluated **120 held-out outage cases** (`30` alert storms, `30` drifted-runbook
 
 | Strategy | Root-Cause Service Accuracy | Verified Runbook Precision@1 | Drifted Runbook Poison Rate | Median Latency | p95 Latency |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| **Flat Vector RAG (Unfiltered)** | 72.5% | 50.0% | 33.3% | 0.69 ms | 1.261 ms |
-| **Lexical Full-Text (Unfiltered)** | 75.0% | 54.2% | 35.8% | 0.31 ms | 0.61 ms |
-| **OpsVault (Relate 1.6 Hybrid + Graph)** | 95.0% | 93.3% | 0.0% | 1.2 ms | 6.138 ms |
+| **Flat Vector RAG (Unfiltered)** | 72.5% | 50.0% | 33.3% | 0.69 ms | 1.287 ms |
+| **Lexical Full-Text (Unfiltered)** | 75.0% | 54.2% | 35.8% | 0.31 ms | 0.597 ms |
+| **OpsVault (Relate 1.6 Hybrid + Graph)** | 95.0% | 93.3% | 0.0% | 1.19 ms | 6.236 ms |
 
 ## Breakdown by Difficulty Tier (30 Cases Each)
 

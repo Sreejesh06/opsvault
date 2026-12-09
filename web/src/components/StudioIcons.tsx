@@ -6,60 +6,31 @@ interface IconProps {
 }
 
 /**
- * Modular pixel-block geometric wordmark spelling OPSVAULT on a 10-unit grid.
+ * Clean SaaS brand lockup: geometric 3-node causal vector emblem paired with crisp display wordmark.
  */
-export const OpsVaultWordmark: React.FC<{ className?: string }> = ({ className = 'h-4 w-auto text-[#FAFAFA]' }) => (
-  <svg
-    viewBox="0 0 310 50"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    aria-label="OpsVault"
-    className={className}
-  >
-    {/* O (x: 0..30) */}
-    <path
-      d="M0 0H30V50H0ZM10 10V40H20V10Z"
-      fillRule="evenodd"
-      fill="currentColor"
-    />
-    {/* P (x: 40..70) */}
-    <path
-      d="M40 0H70V30H50V50H40ZM50 10V20H60V10Z"
-      fillRule="evenodd"
-      fill="currentColor"
-    />
-    {/* S (x: 80..110) */}
-    <path
-      d="M80 0H110V10H90V20H110V50H80V40H100V30H80Z"
-      fill="currentColor"
-    />
-    {/* V (x: 120..150) */}
-    <path
-      d="M120 0H130V30H140V0H150V40H140V50H130V40H120Z"
-      fill="currentColor"
-    />
-    {/* A (x: 160..190) */}
-    <path
-      d="M160 10H170V0H180V10H190V50H180V30H170V50H160ZM170 20H180V10H170Z"
-      fillRule="evenodd"
-      fill="currentColor"
-    />
-    {/* U (x: 200..230) */}
-    <path
-      d="M200 0H210V40H220V0H230V50H200Z"
-      fill="currentColor"
-    />
-    {/* L (x: 240..270) */}
-    <path
-      d="M240 0H250V40H270V50H240Z"
-      fill="currentColor"
-    />
-    {/* T (x: 280..310) */}
-    <path
-      d="M280 0H310V10H300V50H290V10H280Z"
-      fill="currentColor"
-    />
-  </svg>
+export const OpsVaultWordmark: React.FC<{ className?: string }> = ({ className = 'text-[#F4F4F6]' }) => (
+  <span className={`inline-flex items-center gap-2 select-none ${className}`}>
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 22 22"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
+      <rect x="0.75" y="0.75" width="20.5" height="20.5" rx="5.5" fill="#1E2026" stroke="rgba(255,255,255,0.14)" strokeWidth="1.2" />
+      <path d="M11 7.2L7 14.2M11 7.2L15 14.2" stroke="rgba(255,255,255,0.45)" strokeWidth="1.4" strokeLinecap="round" />
+      <circle cx="11" cy="6.6" r="2.2" fill="#3ECF8E" />
+      <circle cx="6.8" cy="14.6" r="1.9" fill="#F4F4F6" />
+      <circle cx="15.2" cy="14.6" r="1.9" fill="#F4F4F6" />
+    </svg>
+    <span
+      style={{ fontFamily: 'var(--font-display)' }}
+      className="text-[15.5px] font-semibold tracking-[-0.025em] text-[#F4F4F6]"
+    >
+      OpsVault
+    </span>
+  </span>
 );
 
 const baseProps = (size: number, className?: string): React.SVGProps<SVGSVGElement> => ({
