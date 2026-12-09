@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileJson, Play, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { IconAlert, IconCheck, IconIngest, IconPlay } from './StudioIcons';
 import type { BrowserOpsVault, IngestResult } from '../lib/relateEngine';
 
 interface Props {
@@ -65,26 +65,28 @@ export const PayloadIngestorView: React.FC<Props> = ({ vault }) => {
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-[#1E2633] bg-[#111622] p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="surface-card p-4 space-y-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-              <FileJson className="w-4 h-4 text-emerald-400" />
-              Live Telemetry Payload Ingest (Sentry / Alertmanager / PagerDuty v2 / OTLP)
+            <div className="kicker-mono mb-1">Pre-WAL scrubber &amp; attribution</div>
+            <h2 className="text-[15px] font-medium text-[#FAFAFA] flex items-center gap-2">
+              <IconIngest size={15} className="text-[#E8804A]" />
+              Live telemetry payload ingest (Sentry / Alertmanager / PagerDuty / OTLP)
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
-              Scrubs DSNs, JWTs, and secrets client-side, then traces stack frames or cascading alerts inside <code className="text-emerald-300">@relate/relate-wasm</code>.
+            <p className="text-xs text-[#737373] mt-1 max-w-[68ch]">
+              Strips Postgres DSNs, JWTs, and credentials client-side, then matches crashed stack frames or alert waves inside <code className="text-[#BEBEBE]">@relate/relate-wasm</code>.
             </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {presetKeys.map((k) => (
               <button
+                type="button"
                 key={k}
                 onClick={() => selectPreset(k)}
-                className={`px-2.5 py-1 rounded border text-[11px] font-mono ${
+                className={`px-2.5 py-1 rounded-[6px] border text-[11px] font-mono transition-colors duration-150 ${
                   activeKey === k
-                    ? 'border-emerald-500/50 bg-emerald-500/15 text-emerald-300'
-                    : 'border-[#2A3446] bg-[#0B0E14] text-slate-300 hover:border-slate-500'
+                    ? 'border-[#E8804A]/60 bg-[#D25611]/15 text-[#FAFAFA]'
+                    : 'border-white/[0.08] bg-[#0B0B0B] text-[#737373] hover:text-[#BEBEBE]'
                 }`}
               >
                 {k}
@@ -100,64 +102,66 @@ export const PayloadIngestorView: React.FC<Props> = ({ vault }) => {
           value={payloadText}
           onChange={(e) => setPayloadText(e.target.value)}
           rows={11}
-          className="w-full rounded-lg border border-[#2A3446] bg-[#0B0E14] p-3 font-mono text-xs text-slate-200 focus:outline-none focus:border-emerald-500"
+          spellCheck={false}
+          className="w-full surface-inset p-3 font-mono text-xs text-[#BEBEBE] focus:outline-none focus:border-[#E8804A]"
         />
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <button
+            type="button"
             onClick={handleRun}
-            className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-medium text-white flex items-center gap-1.5"
+            className="px-4 py-1.5 rounded-[6px] bg-[#FAFAFA] hover:bg-[#E5E5E5] text-xs font-mono text-[#0A0A0A] inline-flex items-center gap-1.5 transition-colors duration-150"
           >
-            <Play className="w-3.5 h-3.5" /> Scrub &amp; Triage in Relate WASM
+            <IconPlay size={12} /> Scrub &amp; triage in Relate WASM
           </button>
           {result && (
-            <span className="text-[11px] font-mono text-slate-400">
-              Format: <strong className="text-white">{result.format.toUpperCase()}</strong> · {result.elapsedMs} ms
+            <span className="text-[11px] font-mono text-[#737373] tabular-nums">
+              Format: <strong className="text-[#FAFAFA]">{result.format.toUpperCase()}</strong> · {result.elapsedMs} ms
             </span>
           )}
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-500/40 bg-red-950/25 p-4 text-xs font-mono text-red-300 flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 shrink-0" /> {error}
+        <div className="surface-card border-[#E40014]/45 bg-[#E40014]/12 p-4 text-xs font-mono text-[#FF8A94] flex items-center gap-2">
+          <IconAlert size={14} className="shrink-0" /> {error}
         </div>
       )}
 
       {result && !error && (
         <div className="grid md:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-[#1E2633] bg-[#111622] p-4 space-y-1.5">
-            <div className="text-[11px] font-mono text-slate-400">ATTRIBUTED ROOT CAUSE</div>
-            <div className="text-base font-mono font-semibold text-emerald-400">{result.rootService}</div>
-            <div className="text-xs font-mono text-amber-300">Commit: {result.commitSha}</div>
-            <div className="text-[11px] font-mono text-slate-400">Via: {result.attributionVia}</div>
-            <div className="text-xs text-slate-300 pt-1">{result.commitMessage}</div>
+          <div className="surface-card p-4 space-y-1.5">
+            <div className="kicker-mono text-[#737373]">Attributed root cause</div>
+            <div className="text-base font-mono font-medium text-[#00C950]">{result.rootService}</div>
+            <div className="text-xs font-mono text-[#E8804A]">Commit: {result.commitSha}</div>
+            <div className="text-[11px] font-mono text-[#737373]">Via: {result.attributionVia}</div>
+            <div className="text-xs text-[#BEBEBE] pt-1">{result.commitMessage}</div>
           </div>
 
-          <div className="rounded-xl border border-[#1E2633] bg-[#111622] p-4 space-y-1.5">
-            <div className="text-[11px] font-mono text-slate-400">PRE-WAL SECRET SCRUBBER</div>
-            <div className="text-base font-mono font-semibold text-white">
+          <div className="surface-card p-4 space-y-1.5">
+            <div className="kicker-mono text-[#737373]">Pre-WAL secret scrubber</div>
+            <div className="text-base font-mono font-medium text-[#FAFAFA] tabular-nums">
               {result.scrubbedRedactions} secret(s) redacted
             </div>
             {result.matchedFrames.length > 0 && (
               <div className="pt-1 space-y-1">
-                <div className="text-[11px] font-mono text-emerald-400">MATCHED STACK FRAMES</div>
+                <div className="kicker-mono text-[#00C950]">Matched stack frames</div>
                 {result.matchedFrames.map((f, i) => (
-                  <div key={i} className="text-[11px] font-mono text-slate-300">
-                    {f.code_path} {'->'} {f.commit_sha} ({f.service})
+                  <div key={i} className="text-[11px] font-mono text-[#BEBEBE]">
+                    {f.code_path} {'→'} {f.commit_sha} ({f.service})
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          <div className="rounded-xl border border-emerald-500/35 bg-emerald-950/15 p-4 space-y-1.5">
-            <div className="text-[11px] font-mono text-emerald-400 flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4" /> VERIFIED RUNBOOK
+          <div className="surface-card border-[#00C950]/35 bg-[#00C950]/[0.06] p-4 space-y-1.5">
+            <div className="kicker-mono text-[#00C950] flex items-center gap-1.5">
+              <IconCheck size={13} /> Verified runbook
             </div>
-            <div className="font-mono text-sm text-white">{result.recommendedRunbook?.runbook}</div>
-            <div className="text-xs text-slate-300">{result.recommendedRunbook?.title}</div>
-            <div className="text-[11px] font-mono text-emerald-300">
+            <div className="font-mono text-sm text-[#FAFAFA]">{result.recommendedRunbook?.runbook}</div>
+            <div className="text-xs text-[#BEBEBE]">{result.recommendedRunbook?.title}</div>
+            <div className="text-[11px] font-mono text-[#00C950] tabular-nums">
               Combined score: {result.recommendedRunbook?.combinedScore}
             </div>
           </div>

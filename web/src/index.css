@@ -1,23 +1,138 @@
 @import "tailwindcss";
 
+:root {
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-serif: 'Instrument Serif', Georgia, Cambria, serif;
+
+  --bg-canvas: #0A0A0A;
+  --bg-frame: #0D0D0D;
+  --bg-sidebar: #121212;
+  --bg-panel: #161616;
+  --bg-elevated: rgba(247, 247, 247, 0.06);
+  --bg-elevated-hover: rgba(247, 247, 247, 0.09);
+  --bg-elevated-active: rgba(247, 247, 247, 0.13);
+  --bg-inset: #0B0B0B;
+
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+
+  --fg-primary: #FAFAFA;
+  --fg-secondary: #BEBEBE;
+  --fg-muted: #737373;
+
+  --accent-ember: #D25611;
+  --accent-ember-light: #E8804A;
+
+  --status-verified: #00C950;
+  --status-danger: #E40014;
+  --status-warn: #E8804A;
+}
+
 @layer base {
-  body {
-    font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: #0b0e14;
-    color: #f1f5f9;
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--bg-canvas);
+    color: var(--fg-primary);
   }
 
-  code, pre, .font-mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--fg-primary);
+    overflow-x: hidden;
+  }
+
+  code, pre, kbd, .font-mono {
+    font-family: var(--font-mono);
   }
 }
 
+.surface-window {
+  background-color: var(--bg-frame);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 1px 1px rgba(0, 0, 0, 0.4),
+    0 16px 40px -12px rgba(0, 0, 0, 0.65),
+    0 32px 90px -24px rgba(0, 0, 0, 0.8);
+}
+
+.surface-card {
+  background-color: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.surface-inset {
+  background-color: var(--bg-inset);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 8px;
+}
+
+.font-serif-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+.kicker-mono {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-ember-light);
+}
+
+.display-h1 {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.display-h2 {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.display-h3 {
+  font-family: var(--font-sans);
+  font-weight: 300;
+  letter-spacing: -0.024em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 @keyframes pulse-ring {
-  0% { transform: scale(0.95); opacity: 0.7; }
+  0% { transform: scale(0.95); opacity: 0.72; }
   70% { transform: scale(1.18); opacity: 0; }
   100% { transform: scale(1.18); opacity: 0; }
 }
 
 .pulse-ring {
   animation: pulse-ring 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .pulse-ring {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }

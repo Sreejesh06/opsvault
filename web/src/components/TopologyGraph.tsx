@@ -72,32 +72,52 @@ export const TopologyGraph: React.FC<Props> = ({
   const activeSet = waveSet ? new Set([...waveSet, rootService]) : new Set([...alertedServices, rootService]);
 
   return (
-    <div className="w-full overflow-x-auto rounded-lg border border-[#1E2633] bg-[#080B10] p-2">
-      <div className="flex items-center justify-between px-2 pb-1 text-[11px] font-mono text-slate-400">
-        <span>Click any microservice node to inspect upstream dependencies, downstream blast radius &amp; runbooks</span>
-        <span className="flex items-center gap-3">
-          <span className="text-emerald-400">● Root Cause</span>
-          <span className="text-red-400">● Firing Alert</span>
-          <span className="text-sky-400">● Selected</span>
+    <div className="w-full overflow-x-auto surface-inset p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-1.5 pb-2 text-[11px] font-mono text-[#737373]">
+        <span>Select any service node to inspect upstream callers, commits, and guarded runbooks</span>
+        <span className="flex items-center gap-3.5 text-[#BEBEBE]">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#00C950]" /> Root cause
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#E40014]" /> Firing alert
+          </span>
+          {inReplay && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-[#E8804A]" /> Active wave
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-2 w-2 rounded-full bg-[#FAFAFA]" /> Selected
+          </span>
         </span>
       </div>
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full min-w-[780px] h-auto">
+
+      <svg viewBox={`0 0 ${width} ${height}`} className="w-full min-w-[780px] h-auto rounded-md bg-[#0A0A0A]/70">
         <defs>
+          <pattern id="topo-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+            <circle cx="1.5" cy="1.5" r="0.8" fill="rgba(255,255,255,0.06)" />
+          </pattern>
           <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-            <path d="M 0 1 L 8 5 L 0 9 z" fill="#334155" />
+            <path d="M 0 1 L 8 5 L 0 9 z" fill="rgba(255,255,255,0.18)" />
           </marker>
           <marker id="arrow-hot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1 L 8 5 L 0 9 z" fill="#10B981" />
+            <path d="M 0 1 L 8 5 L 0 9 z" fill="#00C950" />
+          </marker>
+          <marker id="arrow-wave" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M 0 1 L 8 5 L 0 9 z" fill="#E8804A" />
           </marker>
         </defs>
+
+        <rect width={width} height={height} fill="url(#topo-dots)" />
 
         {['EDGE', 'BFF / API', 'CORE / AUTH', 'PAYMENTS / ASYNC', 'DATA / OBS'].map((lbl, idx) => (
           <text
             key={lbl}
             x={colX[idx]}
-            y={18}
+            y={20}
             textAnchor="middle"
-            className="fill-slate-500 text-[10px] font-mono tracking-wider"
+            className="fill-[#737373] text-[10px] font-mono tracking-[0.12em]"
           >
             {lbl}
           </text>
@@ -109,15 +129,17 @@ export const TopologyGraph: React.FC<Props> = ({
           if (!p1 || !p2) return null;
           const isHot = activeSet.has(e.from) && activeSet.has(e.to);
           const midX = (p1.x + p2.x) / 2;
+          const edgeStroke = isHot ? (inReplay ? '#E8804A' : '#00C950') : 'rgba(255, 255, 255, 0.08)';
+          const marker = isHot ? (inReplay ? 'url(#arrow-wave)' : 'url(#arrow-hot)') : 'url(#arrow-muted)';
           return (
             <path
               key={`${e.from}-${e.to}-${i}`}
               d={`M ${p1.x} ${p1.y} C ${midX} ${p1.y}, ${midX} ${p2.y}, ${p2.x} ${p2.y}`}
               fill="none"
-              stroke={isHot ? '#10B981' : '#1E293B'}
-              strokeWidth={isHot ? 2 : 1}
-              strokeOpacity={isHot ? 0.9 : 0.55}
-              markerEnd={isHot ? 'url(#arrow-hot)' : 'url(#arrow-muted)'}
+              stroke={edgeStroke}
+              strokeWidth={isHot ? 1.8 : 1}
+              strokeOpacity={isHot ? 0.92 : 0.7}
+              markerEnd={marker}
             />
           );
         })}
@@ -130,36 +152,40 @@ export const TopologyGraph: React.FC<Props> = ({
           const isInWave = !waveSet || waveSet.has(svc.name) || isRoot;
           const isSelected = svc.name === selectedService;
           const fill = isRoot
-            ? '#064E3B'
+            ? 'rgba(0, 201, 80, 0.14)'
             : isAlerted && isInWave
-              ? '#450A0A'
+              ? inReplay
+                ? 'rgba(210, 86, 17, 0.18)'
+                : 'rgba(228, 0, 20, 0.16)'
               : isSelected
-                ? '#0C2D48'
-                : '#111622';
+                ? 'rgba(250, 250, 250, 0.12)'
+                : '#161616';
           const stroke = isSelected
-            ? '#38BDF8'
+            ? '#FAFAFA'
             : isRoot
-              ? '#10B981'
+              ? '#00C950'
               : isAlerted && isInWave
                 ? inReplay
-                  ? '#818CF8'
-                  : '#EF4444'
-                : '#334155';
+                  ? '#E8804A'
+                  : '#E40014'
+                : 'rgba(255, 255, 255, 0.13)';
           const textFill = isSelected
-            ? '#BAE6FD'
+            ? '#FAFAFA'
             : isRoot
               ? '#6EE7B7'
               : isAlerted && isInWave
-                ? '#FCA5A5'
-                : '#94A3B8';
+                ? inReplay
+                  ? '#FCD3B8'
+                  : '#FCA5A5'
+                : '#BEBEBE';
 
           return (
             <g
               key={svc.name}
               transform={`translate(${pos.x}, ${pos.y})`}
               onClick={() => onSelectService?.(svc.name)}
-              className="cursor-pointer transition-opacity duration-300"
-              style={{ opacity: inReplay && !isInWave ? 0.32 : 1 }}
+              className="cursor-pointer transition-opacity duration-200"
+              style={{ opacity: inReplay && !isInWave ? 0.28 : 1 }}
               role="button"
               aria-label={`Inspect service ${svc.name}`}
             >
@@ -171,8 +197,8 @@ export const TopologyGraph: React.FC<Props> = ({
                   height={30}
                   rx={6}
                   fill="none"
-                  stroke="#10B981"
-                  strokeWidth={1.5}
+                  stroke="#00C950"
+                  strokeWidth={1.3}
                   className="pulse-ring"
                 />
               )}
@@ -184,20 +210,20 @@ export const TopologyGraph: React.FC<Props> = ({
                 rx={5}
                 fill={fill}
                 stroke={stroke}
-                strokeWidth={isSelected || isRoot || isAlerted ? 1.8 : 1}
+                strokeWidth={isSelected || isRoot || isAlerted ? 1.5 : 1}
               />
               <text
                 x={0}
-                y={3}
+                y={3.5}
                 textAnchor="middle"
                 fill={textFill}
-                className="text-[10px] font-mono font-medium select-none"
+                className="text-[10px] font-mono font-normal select-none"
               >
                 {svc.name.length > 20 ? `${svc.name.slice(0, 18)}..` : svc.name}
               </text>
               {isRoot && (
-                <text x={0} y={-16} textAnchor="middle" className="fill-emerald-400 text-[9px] font-mono font-bold">
-                  ROOT CAUSE ({TIER_LABEL[svc.tier] ?? svc.tier.toUpperCase()})
+                <text x={0} y={-17} textAnchor="middle" className="fill-[#00C950] text-[8.5px] font-mono tracking-[0.08em]">
+                  ROOT ({TIER_LABEL[svc.tier] ?? svc.tier.toUpperCase()})
                 </text>
               )}
             </g>
