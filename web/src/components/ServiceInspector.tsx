@@ -6,9 +6,15 @@ interface Props {
   detail: ServiceDetail;
   onClose: () => void;
   onSelectService: (name: string) => void;
+  backLabel?: string;
 }
 
-export const ServiceInspector: React.FC<Props> = ({ detail, onClose, onSelectService }) => {
+export const ServiceInspector: React.FC<Props> = ({
+  detail,
+  onClose,
+  onSelectService,
+  backLabel = 'Back to playbook',
+}) => {
   return (
     <div className="panel-fade divide-y divide-white/[0.07]">
       <div className="pb-4 space-y-2.5">
@@ -17,7 +23,7 @@ export const ServiceInspector: React.FC<Props> = ({ detail, onClose, onSelectSer
           onClick={onClose}
           className="btn-press inline-flex items-center gap-1.5 text-[12px] font-medium text-[#A1A1AA] hover:text-[#F4F4F6]"
         >
-          <span aria-hidden="true">←</span> Incident summary
+          <span aria-hidden="true">←</span> {backLabel}
         </button>
 
         <div>

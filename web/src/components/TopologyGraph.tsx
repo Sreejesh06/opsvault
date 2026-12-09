@@ -18,6 +18,8 @@ interface Props {
   waveServices?: string[];
   replayPhase?: number | null;
   cascadeWave?: CascadeWaveHop[];
+  initialViewMode?: 'focused' | 'full';
+  hideModeToggle?: boolean;
 }
 
 const FULL_COL_HEADERS = [
@@ -47,8 +49,10 @@ export const TopologyGraph: React.FC<Props> = ({
   waveServices,
   replayPhase = null,
   cascadeWave = [],
+  initialViewMode = 'focused',
+  hideModeToggle = false,
 }) => {
-  const [viewMode, setViewMode] = useState<'focused' | 'full'>('focused');
+  const [viewMode, setViewMode] = useState<'focused' | 'full'>(initialViewMode);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
@@ -216,16 +220,16 @@ export const TopologyGraph: React.FC<Props> = ({
       rows[r].forEach((s, idx) => colOrder.set(s.name, idx));
     }
 
-    const cardW = 220;
+    const cardW = 228;
     const cardH = 58;
     const maxColsInRow = Math.max(1, ...rows.map((r) => r.length));
-    const xStep = 240;
+    const xStep = 246;
     const yStep = 84;
-    const padX = 48;
+    const padX = 28;
     const padTop = 64; // Leaves clear breathing room below floating top controls
     const padBottom = 26;
 
-    const width = Math.max(760, padX * 2 + Math.max(0, maxColsInRow - 1) * xStep + cardW);
+    const width = Math.max(520, padX * 2 + Math.max(0, maxColsInRow - 1) * xStep + cardW);
     const height = Math.max(460, padTop + padBottom + Math.max(0, rows.length - 1) * yStep + cardH);
 
     const positions = new Map<string, { x: number; y: number; wave: number }>();
@@ -281,40 +285,42 @@ export const TopologyGraph: React.FC<Props> = ({
   return (
     <div className="relative flex-1 flex flex-col bg-[#14151A] min-h-[470px] overflow-hidden">
       {/* Floating Canvas Mode Pill (Top-Left) */}
-      <div className="absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-auto">
-        <div className="inline-flex rounded-lg border border-white/[0.11] bg-[#18191E]/95 backdrop-blur-md p-0.5 text-[12px] font-medium shadow-lg">
-          <button
-            type="button"
-            onClick={() => {
-              setViewMode('focused');
-              setZoom(1);
-              setPan({ x: 0, y: 0 });
-            }}
-            className={`btn-press px-2.5 py-1 rounded-[6px] ${
-              viewMode === 'focused'
-                ? 'bg-[#262932] text-[#F4F4F6]'
-                : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
-            }`}
-          >
-            Impact path ({alertedServices.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setViewMode('full');
-              setZoom(1);
-              setPan({ x: 0, y: 0 });
-            }}
-            className={`btn-press px-2.5 py-1 rounded-[6px] ${
-              viewMode === 'full'
-                ? 'bg-[#262932] text-[#F4F4F6]'
-                : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
-            }`}
-          >
-            All {services.length} services
-          </button>
+      {!hideModeToggle && (
+        <div className="absolute top-3 left-3 z-10 flex items-center gap-2 pointer-events-auto">
+          <div className="inline-flex rounded-lg border border-white/[0.11] bg-[#18191E]/95 backdrop-blur-md p-0.5 text-[12px] font-medium shadow-lg">
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode('focused');
+                setZoom(1);
+                setPan({ x: 0, y: 0 });
+              }}
+              className={`btn-press px-2.5 py-1 rounded-[6px] ${
+                viewMode === 'focused'
+                  ? 'bg-[#262932] text-[#F4F4F6]'
+                  : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
+              }`}
+            >
+              Impact path ({alertedServices.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setViewMode('full');
+                setZoom(1);
+                setPan({ x: 0, y: 0 });
+              }}
+              className={`btn-press px-2.5 py-1 rounded-[6px] ${
+                viewMode === 'full'
+                  ? 'bg-[#262932] text-[#F4F4F6]'
+                  : 'text-[#A1A1AA] hover:text-[#F4F4F6]'
+              }`}
+            >
+              All {services.length} services
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Floating Legend & Zoom Pill (Top-Right) */}
       <div className="absolute top-3 right-3 z-10 flex items-center gap-2.5 rounded-lg border border-white/[0.11] bg-[#18191E]/95 backdrop-blur-md px-2.5 py-1 text-[11.5px] text-[#A1A1AA] shadow-lg">
@@ -363,11 +369,9 @@ export const TopologyGraph: React.FC<Props> = ({
       {/* Main Scrollable & Pannable Graph Viewport */}
       <div className="relative flex-1 overflow-auto">
         <svg
-          width={layout.width}
-          height={layout.height}
           viewBox={`0 0 ${layout.width} ${layout.height}`}
           className={`block mx-auto cursor-grab active:cursor-grabbing select-none ${
-            layout.mode === 'focused' ? 'min-w-[760px]' : 'min-w-[1160px]'
+            layout.mode === 'focused' ? 'w-full h-auto min-h-[440px]' : 'min-w-[1160px]'
           }`}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}

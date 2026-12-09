@@ -1,31 +1,25 @@
 import React from 'react';
 import type { StormTriageResult } from '../lib/relateEngine';
-
-export type StudioTabId = 'warroom' | 'preflight' | 'byo' | 'ingest' | 'drift' | 'rehearse' | 'cypher';
+import type { WorkspaceTab } from '../types/studio';
 
 interface SidebarProps {
-  variant: 'sidebar';
-  activeTab: StudioTabId;
+  activeTab: WorkspaceTab;
   triage: StormTriageResult | null;
 }
 
-function sidebarStatusText(activeTab: StudioTabId, triage: StormTriageResult | null): string {
+function sidebarStatusText(activeTab: WorkspaceTab, triage: StormTriageResult | null): string {
   switch (activeTab) {
-    case 'warroom':
+    case 'incidents':
       return triage
-        ? `Only ${triage.rootOwnerTeam} paged · ${triage.teamsSparedWakeup} teams muted`
-        : 'Stale runbooks excluded before search';
-    case 'preflight':
+        ? `Only ${triage.rootOwnerTeam} paged · ${triage.teamsSparedWakeup} teams spared`
+        : 'Stale runbooks excluded automatically';
+    case 'checks':
       return 'Dry-run mode · rolls back cleanly';
-    case 'byo':
-      return 'Runs locally · zero data uploaded';
-    case 'ingest':
-      return 'Secrets stripped before indexing';
-    case 'drift':
-      return 'Checking env keys & file paths';
-    case 'rehearse':
-      return 'Preview patch before writing vault';
-    case 'cypher':
+    case 'runbooks':
+      return 'Inline patch preview inside db.begin()';
+    case 'services':
+      return 'Dependency blast & runbook coverage';
+    case 'console':
       return 'Read-only planner guard active';
   }
 }
@@ -35,7 +29,7 @@ export const MascotCompanion: React.FC<SidebarProps> = ({ activeTab, triage }) =
     <img
       src="./mascot-sentinel.png"
       alt="OpsVault assistant"
-      className="h-8 w-8 object-contain shrink-0 select-none"
+      className="h-7 w-7 object-contain shrink-0 select-none"
     />
     <div className="min-w-0 flex-1">
       <div className="text-[11.5px] font-semibold text-[#F4F4F6]">Sentinel</div>

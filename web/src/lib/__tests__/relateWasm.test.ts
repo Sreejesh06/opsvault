@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { initSync, RelateDb } from '@relate/relate-wasm';
-import { BrowserOpsVault, embedText, scrubTextBrowser, type SeedBundle } from '../relateEngine';
-import { compileCustomStackInWasm } from '../byoCompiler';
+import { BrowserOpsVault, embedText, parseRunbookSteps, scrubTextBrowser, type SeedBundle } from '../relateEngine';
+import { buildSeedFromCustomStack, BYO_STACK_TEMPLATES, compileCustomStackInWasm } from '../byoCompiler';
 
 let seed: SeedBundle;
 
@@ -151,5 +151,36 @@ describe('OpsVault Relate WASM Engine', () => {
     expect(Number(countRes.rows[0].cnt)).toBe(3);
 
     compiled.db.free();
+  });
+
+  it('builds switchable custom workspace seed, creates live incidents, authors runbooks, and extracts steps', () => {
+    const tpl = BYO_STACK_TEMPLATES[0];
+    const customSeed = buildSeedFromCustomStack(tpl.workspaceName, tpl.composeYaml, tpl.envText, tpl.runbookMd);
+    const customVault = BrowserOpsVault.fromCustomSeed(customSeed);
+
+    const triaged = customVault.triageStorm(customSeed.storms[0].window_id);
+    expect(triaged.rootService.length).toBeGreaterThan(0);
+
+    const reported = customVault.reportAlertAsStorm({
+      mode: 'manual',
+      service: triaged.rootService,
+      symptom: 'Simulated 504 gateway spike on custom stack',
+    });
+    expect(reported.triage.windowId).toBe(reported.windowId);
+    expect(reported.triage.rootService.length).toBeGreaterThan(0);
+
+    const created = customVault.createRunbook({
+      title: 'Custom Pool Recovery',
+      service: triaged.rootService,
+      body: `# Custom Pool Recovery\n1. Check REDIS_URL\n\`\`\`bash\nkubectl get pods\n\`\`\``,
+    });
+    expect(created.name).toBe('rb-custom-pool-recovery');
+
+    const rb = seed.nodes.Runbook[0];
+    const steps = parseRunbookSteps(String(rb.body));
+    expect(steps.length).toBeGreaterThanOrEqual(2);
+    expect(steps.some((s) => Boolean(s.command))).toBe(true);
+
+    customVault.db.free();
   });
 });

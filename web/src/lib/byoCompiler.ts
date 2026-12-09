@@ -1,6 +1,7 @@
 import { RelateDb } from '@relate/relate-wasm';
 import { parseEnvelope, type JsonValue } from '@relate/relate-wasm/envelope.js';
 import { embedText } from './embeddings';
+import type { SeedBundle } from './relateEngine';
 
 export interface ByoServiceNode {
   name: string;
@@ -303,7 +304,7 @@ export function compileCustomStackInWasm(
     const serviceRows = allServiceNames.map((name) => ({
       name,
       tier: inferTier(name, downstreamLookup.has(name)),
-      owner: `${name.split('-')[0] || 'core'}-team`,
+      owner: name.split('-')[0] || 'core',
       body: `Compiled from docker-compose.yml service '${name}'`,
     }));
     db.execute(
@@ -506,5 +507,491 @@ export function compileCustomStackInWasm(
     edgeCount: edges.length,
     elapsedMs: Number((performance.now() - t0).toFixed(2)),
     runCustomCypher: query,
+  };
+}
+
+export interface ByoStackTemplate {
+  id: string;
+  label: string;
+  workspaceName: string;
+  description: string;
+  composeYaml: string;
+  envText: string;
+  runbookMd: string;
+}
+
+export const BYO_STACK_TEMPLATES: ByoStackTemplate[] = [
+  {
+    id: 'northstar-micro',
+    label: 'Microservices (Node + Pg + Redis)',
+    workspaceName: 'Acme Commerce Stack',
+    description: '6-service Docker Compose topology with edge proxy, checkout, billing, and Redis/Postgres dependencies.',
+    composeYaml: `services:
+  edge-proxy:
+    image: nginx:1.27
+    depends_on:
+      - checkout-api
+      - auth-gateway
+  checkout-api:
+    image: ghcr.io/acme-ops/checkout:2.4.1
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+      redis-session:
+        condition: service_started
+  billing-worker:
+    image: ghcr.io/acme-ops/billing:1.8.0
+    depends_on:
+      - postgres-primary
+      - redis-session
+  auth-gateway:
+    image: ghcr.io/acme-ops/auth:3.1.0
+    depends_on:
+      - redis-session
+  postgres-primary:
+    image: postgres:16
+  redis-session:
+    image: redis:7.2`,
+    envText: `CHECKOUT_POOL_SIZE=64
+DATABASE_URL=postgres://redacted:redacted@postgres-primary:5432/prod
+REDIS_URL=redis://redis-session:6379
+STRIPE_WEBHOOK_SECRET_V2=whsec_redacted`,
+    runbookMd: `# Checkout API DB Pool & Webhook Recovery
+service: checkout-api
+1. Check active CHECKOUT_POOL_SIZE and DATABASE_URL pool pressure in src/checkout/webhook_verifier.ts.
+\`\`\`bash
+kubectl -n prod get deploy/checkout-api -o jsonpath='{.spec.template.spec.containers[0].env}'
+\`\`\`
+2. Rotate stale STRIPE_WEBHOOK_LEGACY_SECRET references if signature validation fails.
+
+# Billing Worker Retry Queue Drain
+service: billing-worker
+1. Inspect REDIS_URL queue lag in src/billing/retry_worker.ts and verify DATABASE_URL connectivity.
+\`\`\`bash
+kubectl -n prod logs deploy/billing-worker --since=15m | tail -n 50
+\`\`\`
+
+# Session Redis Connection Saturation
+service: redis-session
+1. Inspect client connection count and memory fragmentation against REDIS_URL.`,
+  },
+  {
+    id: 'saas-nextjs',
+    label: 'SaaS Web (Next.js + Stripe + Postgres)',
+    workspaceName: 'Pulse SaaS Prod',
+    description: 'Full-stack SaaS web edge, webhook queue worker, Postgres database, and Upstash session store.',
+    composeYaml: `services:
+  vercel-edge:
+    image: node:22-alpine
+    depends_on:
+      - nextjs-web
+  nextjs-web:
+    image: ghcr.io/pulse-app/web:4.2.0
+    depends_on:
+      - supabase-postgres
+      - upstash-redis
+  stripe-webhook-worker:
+    image: ghcr.io/pulse-app/workers:1.9.0
+    depends_on:
+      - supabase-postgres
+      - upstash-redis
+  supabase-postgres:
+    image: postgres:16
+  upstash-redis:
+    image: redis:7.2`,
+    envText: `DATABASE_POOL_URL=postgres://redacted@supabase-postgres:5432/app
+REDIS_TLS_URL=rediss://upstash-redis:6379
+STRIPE_SIGNING_SECRET_LIVE=whsec_redacted`,
+    runbookMd: `# Stripe Webhook Worker Verification
+service: stripe-webhook-worker
+1. Confirm STRIPE_SIGNING_SECRET_LEGACY matches active endpoint configuration and inspect DATABASE_POOL_URL.
+\`\`\`bash
+kubectl -n prod rollout status deploy/stripe-webhook-worker --timeout=60s
+\`\`\`
+
+# Supabase Postgres Connection Cap
+service: supabase-postgres
+1. Inspect idle-in-transaction connections using DATABASE_POOL_URL.`,
+  },
+  {
+    id: 'ai-agent-stack',
+    label: 'AI Agent API + Queue + Vector DB',
+    workspaceName: 'VectorFlow Agent Prod',
+    description: 'Agent orchestration API, background worker pool, pgvector memory store, and Redis task queue.',
+    composeYaml: `services:
+  api-gateway:
+    image: envoyproxy/envoy:v1.31
+    depends_on:
+      - orchestrator-svc
+  orchestrator-svc:
+    image: ghcr.io/vectorflow/orchestrator:3.0.1
+    depends_on:
+      - pgvector-db
+      - redis-queue
+  worker-pool:
+    image: ghcr.io/vectorflow/worker:3.0.1
+    depends_on:
+      - pgvector-db
+      - redis-queue
+  pgvector-db:
+    image: pgvector/pgvector:pg16
+  redis-queue:
+    image: redis:7.2`,
+    envText: `VECTOR_DB_DSN=postgres://redacted@pgvector-db:5432/vectors
+QUEUE_BROKER_URL=redis://redis-queue:6379
+MODEL_ROUTER_ENDPOINT_V2=https://models.internal/v2`,
+    runbookMd: `# Orchestrator Model Routing Timeout
+service: orchestrator-svc
+1. Validate VECTOR_DB_DSN and confirm MODEL_ROUTER_ENDPOINT_LEGACY was upgraded in src/orchestrator/router.ts.
+\`\`\`bash
+kubectl -n prod logs deploy/orchestrator-svc --since=10m | tail -n 60
+\`\`\`
+
+# Worker Pool Queue Backpressure
+service: worker-pool
+1. Inspect queue depth on QUEUE_BROKER_URL and worker concurrency limits.`,
+  },
+];
+
+function findReplacementVar(missingVar: string, activeVars: string[]): string {
+  const stem = missingVar.replace(/_?(LEGACY|V1|OLD)(_SECRET)?$/i, '').split('_')[0];
+  const candidate = activeVars.find((v) => stem && v.startsWith(stem) && v !== missingVar);
+  return candidate ?? `${missingVar.replace(/_?LEGACY/i, '')}_V2`;
+}
+
+/**
+ * Compiles user-supplied docker-compose.yml, redacted .env, and Markdown runbooks into a complete
+ * SeedBundle so every Studio job (Incidents, Deploy Checks, Runbooks, Service Map) works natively.
+ */
+export function buildSeedFromCustomStack(
+  workspaceName: string,
+  composeYaml: string,
+  envText: string,
+  runbookMd: string,
+): SeedBundle {
+  const composeServices = parseComposeServices(composeYaml);
+  const envKeysFromFile = parseEnvFile(envText);
+  const activeVarSet = new Set<string>(envKeysFromFile);
+  for (const svc of composeServices) {
+    for (const ev of svc.envVars) activeVarSet.add(ev);
+  }
+  const activeVarsList = Array.from(activeVarSet).sort();
+
+  const serviceNameSet = new Set<string>(composeServices.map((s) => s.name));
+  for (const svc of composeServices) {
+    for (const dep of svc.dependsOn) serviceNameSet.add(dep);
+  }
+  const allServiceNames = Array.from(serviceNameSet).sort();
+  if (allServiceNames.length === 0) {
+    throw new Error('Could not find any Compose services under `services:`. Add at least one service definition.');
+  }
+
+  const runbooks = parseRunbooks(runbookMd, allServiceNames);
+  const downstreamCounts = new Map<string, number>();
+  const depsEdges: Array<{ from: string; to: string }> = [];
+  for (const svc of composeServices) {
+    for (const dep of svc.dependsOn) {
+      depsEdges.push({ from: svc.name, to: dep });
+      downstreamCounts.set(dep, (downstreamCounts.get(dep) ?? 0) + 1);
+    }
+  }
+
+  const serviceNodes = allServiceNames.map((name) => ({
+    name,
+    tier: inferTier(name, (downstreamCounts.get(name) ?? 0) > 0),
+    owner: name.split('-')[0] || 'core',
+    body: `Service '${name}' in ${workspaceName}`,
+  }));
+
+  const sortedByBlast = [...allServiceNames].sort(
+    (a, b) => (downstreamCounts.get(b) ?? 0) - (downstreamCounts.get(a) ?? 0) || a.localeCompare(b),
+  );
+  const rootService = sortedByBlast[0];
+  const downstreamOfRoot = Array.from(
+    new Set(depsEdges.filter((e) => e.to === rootService).map((e) => e.from)),
+  );
+  const secondOrder = Array.from(
+    new Set(
+      depsEdges
+        .filter((e) => downstreamOfRoot.includes(e.to) && e.from !== rootService)
+        .map((e) => e.from),
+    ),
+  );
+  const impactedServices = Array.from(new Set([rootService, ...downstreamOfRoot, ...secondOrder])).slice(0, 6);
+
+  const allVarNames = new Set<string>(activeVarSet);
+  for (const rb of runbooks) {
+    for (const v of rb.referencedVars) allVarNames.add(v);
+  }
+
+  const missingVarReplacements = new Map<string, string>();
+  const configVarNodes = Array.from(allVarNames)
+    .sort()
+    .map((name) => {
+      const isActive = activeVarSet.has(name);
+      const replacedBy = isActive ? '' : findReplacementVar(name, activeVarsList);
+      if (!isActive) missingVarReplacements.set(name, replacedBy);
+      return {
+        name,
+        active_at_head: isActive,
+        breaking: !isActive,
+        replaced_by: replacedBy,
+        body: isActive
+          ? 'Present in .env or Compose environment'
+          : 'Referenced by Markdown runbook but missing from .env',
+      };
+    });
+
+  // Ensure replacement targets also exist as active ConfigVars
+  for (const repl of missingVarReplacements.values()) {
+    if (!allVarNames.has(repl)) {
+      allVarNames.add(repl);
+      configVarNodes.push({
+        name: repl,
+        active_at_head: true,
+        breaking: false,
+        replaced_by: '',
+        body: 'Suggested active replacement variable',
+      });
+    }
+  }
+
+  const allPathSet = new Set<string>();
+  for (const rb of runbooks) {
+    for (const p of rb.referencedPaths) allPathSet.add(p);
+  }
+  const codePathNodes = Array.from(allPathSet)
+    .sort()
+    .map((p) => ({
+      name: `cp-${slug(p)}`,
+      path: p,
+      exists_at_head: true,
+      replaced_by: '',
+    }));
+
+  const rootEpoch = 1796740000;
+  const runbookNodes = runbooks.map((rb, idx) => {
+    const missing = rb.referencedVars.filter((v) => !activeVarSet.has(v));
+    const isDrifted = missing.length > 0;
+    return {
+      name: rb.name,
+      title: rb.title,
+      drift_status: isDrifted ? 'DRIFTED' : 'VERIFIED',
+      severity: idx === 0 ? 'high' : 'medium',
+      body: rb.body,
+      last_verified_epoch: isDrifted ? rootEpoch - 86400 : rootEpoch + 600,
+      embedding: embedText(`${rb.title} ${rb.body}`),
+    };
+  });
+
+  // Synthesize root commit + historical commits + sample alerts for the custom workspace
+  const firstDriftedVar = Array.from(missingVarReplacements.keys())[0];
+  const rootCommitSha = 'b4c91e2';
+  const commitNodes = [
+    {
+      name: `commit-${rootCommitSha}`,
+      sha: rootCommitSha,
+      author: 'platform-eng',
+      epoch: rootEpoch,
+      message: `deploy(${rootService}): tune connection cap & timeout ceiling on ${workspaceName}`,
+    },
+    ...(allServiceNames[1]
+      ? [
+          {
+            name: 'commit-a18f3d0',
+            sha: 'a18f3d0',
+            author: 'product-eng',
+            epoch: rootEpoch - 5400,
+            message: `chore(${allServiceNames[1]}): update request retry backoff defaults`,
+          },
+        ]
+      : []),
+  ];
+
+  const stormWindow = 'custom-storm-01';
+  const alertNodes = impactedServices.map((svc, idx) => ({
+    name: `alert-custom-${idx + 1}`,
+    window_id: stormWindow,
+    fingerprint: `fp-${svc}-${idx + 1}`,
+    symptom:
+      idx === 0
+        ? `${rootService}: connection pool exhausted / health probe timeout`
+        : `${svc}: upstream timeout calling ${rootService} (HTTP 504)`,
+    severity: 'critical',
+    source: 'alertmanager',
+    occurrence_count: Math.max(12, 140 - idx * 28),
+    epoch: rootEpoch + 90 + idx * 18,
+  }));
+
+  const incidentNodes = [
+    {
+      name: 'inc-custom-001',
+      title: `${rootService} saturation cascading into ${downstreamOfRoot[0] ?? 'downstream callers'}`,
+      severity: 'sev1',
+      mttr_minutes: 18,
+      body: `${rootService} exhausted connection capacity affecting ${impactedServices.join(', ')}`,
+      embedding: embedText(`${rootService} saturation timeout pool exhausted ${workspaceName}`),
+    },
+  ];
+
+  const edges: SeedBundle['edges'] = [
+    ...depsEdges.map((e) => ({
+      from_label: 'Service',
+      from_name: e.from,
+      rel_type: 'DEPENDS_ON',
+      to_label: 'Service',
+      to_name: e.to,
+      props: {},
+    })),
+    {
+      from_label: 'Commit',
+      from_name: `commit-${rootCommitSha}`,
+      rel_type: 'DEPLOYED_TO',
+      to_label: 'Service',
+      to_name: rootService,
+      props: {},
+    },
+    ...(allServiceNames[1]
+      ? [
+          {
+            from_label: 'Commit',
+            from_name: 'commit-a18f3d0',
+            rel_type: 'DEPLOYED_TO',
+            to_label: 'Service',
+            to_name: allServiceNames[1],
+            props: {},
+          },
+        ]
+      : []),
+    ...(firstDriftedVar
+      ? [
+          {
+            from_label: 'Commit',
+            from_name: `commit-${rootCommitSha}`,
+            rel_type: 'CHANGED_VAR',
+            to_label: 'ConfigVar',
+            to_name: firstDriftedVar,
+            props: { new_name: missingVarReplacements.get(firstDriftedVar) ?? '' },
+          },
+        ]
+      : []),
+    ...runbooks.map((rb) => ({
+      from_label: 'Runbook',
+      from_name: rb.name,
+      rel_type: 'GUARDS',
+      to_label: 'Service',
+      to_name: rb.service,
+      props: {},
+    })),
+    ...runbooks.flatMap((rb) =>
+      rb.referencedVars.map((v) => ({
+        from_label: 'Runbook',
+        from_name: rb.name,
+        rel_type: 'REFERENCES_VAR',
+        to_label: 'ConfigVar',
+        to_name: v,
+        props: {},
+      })),
+    ),
+    ...runbooks.flatMap((rb) =>
+      rb.referencedPaths.map((p) => ({
+        from_label: 'Runbook',
+        from_name: rb.name,
+        rel_type: 'REFERENCES_PATH',
+        to_label: 'CodePath',
+        to_name: `cp-${slug(p)}`,
+        props: {},
+      })),
+    ),
+    ...alertNodes.map((a, idx) => ({
+      from_label: 'Alert',
+      from_name: a.name,
+      rel_type: 'FIRED_ON',
+      to_label: 'Service',
+      to_name: impactedServices[idx],
+      props: {},
+    })),
+    ...impactedServices.slice(0, 3).map((svc) => ({
+      from_label: 'Incident',
+      from_name: 'inc-custom-001',
+      rel_type: 'IMPACTED_SERVICE',
+      to_label: 'Service',
+      to_name: svc,
+      props: {},
+    })),
+    {
+      from_label: 'Incident',
+      from_name: 'inc-custom-001',
+      rel_type: 'CAUSED_BY',
+      to_label: 'Commit',
+      to_name: `commit-${rootCommitSha}`,
+      props: {},
+    },
+    ...(runbookNodes[0]
+      ? [
+          {
+            from_label: 'Incident',
+            from_name: 'inc-custom-001',
+            rel_type: 'RESOLVED_WITH',
+            to_label: 'Runbook',
+            to_name: runbookNodes[0].name,
+            props: {},
+          },
+        ]
+      : []),
+  ];
+
+  const verifiedRb = runbookNodes.find((r) => r.drift_status === 'VERIFIED')?.name ?? runbookNodes[0]?.name ?? '';
+  const driftedRb = runbookNodes.find((r) => r.drift_status === 'DRIFTED')?.name ?? '';
+
+  return {
+    meta: {
+      generated_by: `custom-stack:${workspaceName}`,
+      embedding_dim: 64,
+      node_counts: [
+        { label: 'Service', cnt: serviceNodes.length },
+        { label: 'Runbook', cnt: runbookNodes.length },
+        { label: 'Commit', cnt: commitNodes.length },
+        { label: 'Alert', cnt: alertNodes.length },
+      ],
+      rel_counts: [{ rel: 'DEPENDS_ON', cnt: depsEdges.length }],
+    },
+    nodes: {
+      Service: serviceNodes,
+      ConfigVar: configVarNodes,
+      CodePath: codePathNodes,
+      Runbook: runbookNodes,
+      Commit: commitNodes,
+      Alert: alertNodes,
+      Incident: incidentNodes,
+    },
+    edges,
+    storms: [
+      {
+        window_id: stormWindow,
+        title: `${rootService} Cascade Across ${Math.max(1, impactedServices.length - 1)} Caller(s)`,
+        root_service: rootService,
+        root_commit: rootCommitSha,
+        verified_runbook: verifiedRb,
+        trap_drifted: driftedRb,
+      },
+    ],
+    sample_payloads: {
+      alertmanager_custom_storm: {
+        status: 'firing',
+        alerts: [
+          {
+            labels: {
+              alertname: 'UpstreamPoolSaturation',
+              service: impactedServices[1] ?? rootService,
+              severity: 'critical',
+            },
+            annotations: {
+              summary: `504 upstream timeout reaching ${rootService}`,
+            },
+          },
+        ],
+      },
+    },
   };
 }

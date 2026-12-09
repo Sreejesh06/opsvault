@@ -210,3 +210,32 @@ export const IconHistory: React.FC<IconProps> = ({ size = 15, className }) => (
     <path d="M12 7v5l3 2" />
   </svg>
 );
+
+export const IconSearch: React.FC<IconProps> = ({ size = 15, className }) => (
+  <svg {...baseProps(size, className)}>
+    <circle cx="11" cy="11" r="7" />
+    <path d="m20 20-3.8-3.8" />
+  </svg>
+);
+
+export const IconPlus: React.FC<IconProps> = ({ size = 15, className }) => (
+  <svg {...baseProps(size, className)}>
+    <path d="M12 5v14" />
+    <path d="M5 12h14" />
+  </svg>
+);
+
+export const IconChevronDown: React.FC<IconProps> = ({ size = 14, className }) => (
+  <svg {...baseProps(size, className)}>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+);
+
+export const IconBellOff: React.FC<IconProps> = ({ size = 14, className }) => (
+  <svg {...baseProps(size, className)}>
+    <path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5" />
+    <path d="M17 17H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 .5-2.6" />
+    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+    <path d="m2 2 20 20" />
+  </svg>
+);

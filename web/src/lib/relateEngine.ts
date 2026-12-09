@@ -198,6 +198,90 @@ export interface IngestResult {
   elapsedMs: number;
 }
 
+export interface ParsedRunbookStep {
+  id: string;
+  phase: 'Check' | 'Fix';
+  label: string;
+  command?: string;
+}
+
+/**
+ * Extracts checkable diagnostic and mitigation steps plus copy-ready bash commands
+ * from any Markdown runbook body so responders can execute steps in-place.
+ */
+export function parseRunbookSteps(markdownBody: string): ParsedRunbookStep[] {
+  const lines = markdownBody.replace(/\r\n/g, '\n').split('\n');
+  const steps: ParsedRunbookStep[] = [];
+  let currentPhase: 'Check' | 'Fix' = 'Check';
+  let pendingStepIdx: number | null = null;
+  let inFence = false;
+  let fenceLines: string[] = [];
+
+  for (const raw of lines) {
+    const trimmed = raw.trim();
+    if (trimmed.startsWith('## ')) {
+      const lowerH = trimmed.toLowerCase();
+      currentPhase =
+        lowerH.includes('mitigation') || lowerH.includes('rollback') || lowerH.includes('remediat')
+          ? 'Fix'
+          : 'Check';
+      pendingStepIdx = null;
+      continue;
+    }
+
+    if (trimmed.startsWith('```')) {
+      if (!inFence) {
+        inFence = true;
+        fenceLines = [];
+      } else {
+        inFence = false;
+        const cmd = fenceLines.join('\n').trim();
+        if (cmd && pendingStepIdx !== null && steps[pendingStepIdx] && !steps[pendingStepIdx].command) {
+          steps[pendingStepIdx].command = cmd;
+        }
+        fenceLines = [];
+      }
+      continue;
+    }
+
+    if (inFence) {
+      fenceLines.push(raw.trimEnd());
+      continue;
+    }
+
+    const numbered = trimmed.match(/^\d+\.\s+(?:\*\*\[[^\]]+\]\*\*\s*)?(.+)$/);
+    if (numbered) {
+      const cleanLabel = numbered[1]
+        .replace(/`/g, '')
+        .replace(/\*\*/g, '')
+        .replace(/:$/, '')
+        .trim();
+      pendingStepIdx = steps.length;
+      steps.push({
+        id: `step-${steps.length + 1}`,
+        phase: currentPhase,
+        label: cleanLabel,
+      });
+    }
+  }
+
+  if (steps.length === 0) {
+    const bullets = lines
+      .map((l) => l.trim())
+      .filter((l) => l.startsWith('- ') || l.startsWith('* '))
+      .slice(0, 4);
+    bullets.forEach((b, idx) => {
+      steps.push({
+        id: `step-${idx + 1}`,
+        phase: idx === bullets.length - 1 ? 'Fix' : 'Check',
+        label: b.replace(/^[-*]\s+/, '').replace(/`/g, '').trim(),
+      });
+    });
+  }
+
+  return steps.slice(0, 6);
+}
+
 const SCRUB_RULES: Array<[RegExp, string]> = [
   [/\b(?:postgres(?:ql)?|mysql|redis|rediss|mongodb(?:\+srv)?):\/\/[^/\s:@]+:[^@\s]+@[^\s"'`]+/gi, '[REDACTED_DSN]'],
   [/Bearer\s+(?=[A-Za-z0-9\-._~+/]*[0-9._~+/=-])[A-Za-z0-9\-._~+/]{12,}=*/gi, 'Bearer [REDACTED_TOKEN]'],
@@ -313,6 +397,16 @@ export class BrowserOpsVault {
 
   static fromSeedInTest(db: RelateDb, seed: SeedBundle): BrowserOpsVault {
     const t0 = performance.now();
+    BrowserOpsVault.loadSeedIntoDb(db, seed);
+    return new BrowserOpsVault(db, seed, Math.round(performance.now() - t0));
+  }
+
+  /**
+   * Builds a complete in-browser BrowserOpsVault from any custom or template SeedBundle.
+   */
+  static fromCustomSeed(seed: SeedBundle): BrowserOpsVault {
+    const t0 = performance.now();
+    const db = new RelateDb(false);
     BrowserOpsVault.loadSeedIntoDb(db, seed);
     return new BrowserOpsVault(db, seed, Math.round(performance.now() - t0));
   }
@@ -1168,6 +1262,257 @@ MATCH (i:Incident) SEARCH i IN (VECTOR INDEX incident_embed FOR vector($qvec, 64
       historicalDejavu,
       preflightCypher,
       elapsedMs: Number((performance.now() - t0).toFixed(2)),
+    };
+  }
+
+  /**
+   * Parses a webhook/trace JSON payload OR manual alert trigger, inserts live Alert nodes
+   * into Relate WASM, collapses root cause, and returns a new storm ready for the Incident Inbox.
+   */
+  reportAlertAsStorm(
+    input:
+      | { mode: 'json'; rawJson: string }
+      | { mode: 'manual'; service: string; symptom: string; title?: string },
+  ): {
+    windowId: string;
+    title: string;
+    format: string;
+    scrubbedRedactions: number;
+    triage: StormTriageResult;
+  } {
+    const knownServices = (this.seed.nodes.Service ?? []).map((s) => String(s.name));
+    const fallbackSvc = knownServices[0] ?? 'pgbouncer-primary';
+    const resolveSvc = (candidate: string): string =>
+      knownServices.includes(candidate) ? candidate : fallbackSvc;
+
+    const latestEpochRes = this.runQuery('MATCH (c:Commit) RETURN coalesce(max(c.epoch), 1796740000) AS ep');
+    const latestCommitEpoch = Number(latestEpochRes.rows[0]?.ep ?? 1796740000);
+    const win = `live-${Date.now().toString(36)}`;
+
+    if (input.mode === 'manual') {
+      const { cleaned, count } = scrubTextBrowser(input.symptom.trim() || 'Service latency & 5xx spike');
+      const svc = resolveSvc(input.service);
+      this.db.begin();
+      try {
+        this.db.execute(
+          `MATCH (s:Service {name: $svc})
+           CREATE (:Alert {
+             name: $name, window_id: $win, fingerprint: $name,
+             symptom: $sym, severity: 'critical', source: 'manual-sim',
+             occurrence_count: 42, epoch: $ep
+           })-[:FIRED_ON]->(s)`,
+          JSON.stringify({ svc, name: `alert-${win}-1`, win, sym: cleaned, ep: latestCommitEpoch + 120 }),
+        );
+        this.db.commit();
+      } catch (err) {
+        this.db.rollback();
+        throw err;
+      }
+      const title = input.title?.trim() || `${svc}: ${cleaned.slice(0, 64)}`;
+      const triage = this.triageStorm(win);
+      return { windowId: win, title, format: 'manual', scrubbedRedactions: count, triage };
+    }
+
+    // JSON mode: scrub first, then parse and insert Alert nodes (including for Sentry stacktraces!)
+    const { cleaned, count } = scrubTextBrowser(input.rawJson);
+    const payload = JSON.parse(cleaned) as Record<string, unknown>;
+    let fmt: 'sentry' | 'alertmanager' | 'pagerduty' | 'otlp';
+    if ('resourceSpans' in payload) fmt = 'otlp';
+    else if (Array.isArray(payload.alerts)) fmt = 'alertmanager';
+    else if ('exception' in payload) fmt = 'sentry';
+    else if ('routing_key' in payload || 'payload' in payload) fmt = 'pagerduty';
+    else throw new Error('Unrecognized payload JSON (expected Sentry, Alertmanager, PagerDuty v2, or OTLP).');
+
+    const alertsToInsert: Array<{ service: string; symptom: string }> = [];
+    let title = '';
+
+    if (fmt === 'sentry') {
+      const tags = (payload.tags as Record<string, unknown>) ?? {};
+      const reportedSvc = String(tags.service ?? payload.server_name ?? fallbackSvc);
+      const excValues = ((payload.exception as Record<string, unknown>)?.values as Array<Record<string, unknown>>) ?? [];
+      const frames: string[] = [];
+      const msgs: string[] = [];
+      for (const exc of excValues) {
+        if (exc.type || exc.value) msgs.push(`${String(exc.type ?? '')}: ${String(exc.value ?? '')}`);
+        const rawFrames = ((exc.stacktrace as Record<string, unknown>)?.frames as Array<Record<string, unknown>>) ?? [];
+        for (const f of rawFrames) {
+          const rawP = String(f.filename ?? f.abs_path ?? '').replace(/^\/(?:app|workspace)\//, '').replace(/^\.\//, '');
+          if (rawP) frames.push(rawP);
+        }
+      }
+      let frameSvc = '';
+      for (const frame of frames) {
+        const res = this.runQuery(
+          `MATCH (p:CodePath) WHERE p.path = $frame OR p.path ENDS WITH $frame
+           OPTIONAL MATCH (c:Commit)-[:TOUCHED_PATH]->(p)
+           OPTIONAL MATCH (c)-[:DEPLOYED_TO]->(owner:Service)
+           RETURN coalesce(owner.name, '') AS service LIMIT 1`,
+          { frame },
+        );
+        if (res.rows[0]?.service) {
+          frameSvc = String(res.rows[0].service);
+          break;
+        }
+      }
+      const symptom = msgs.join(' | ') || 'Unhandled exception stacktrace';
+      const targetSvc = resolveSvc(reportedSvc);
+      alertsToInsert.push({ service: targetSvc, symptom });
+      if (frameSvc && frameSvc !== targetSvc && knownServices.includes(frameSvc)) {
+        alertsToInsert.push({ service: frameSvc, symptom });
+      }
+      title = `${targetSvc} exception: ${symptom.slice(0, 56)}`;
+    } else if (fmt === 'alertmanager') {
+      for (const a of (payload.alerts as Array<Record<string, unknown>>) ?? []) {
+        const labels = (a.labels as Record<string, unknown>) ?? {};
+        const ann = (a.annotations as Record<string, unknown>) ?? {};
+        const svc = resolveSvc(String(labels.service ?? fallbackSvc));
+        const sym = String(ann.summary ?? labels.alertname ?? 'Alertmanager firing');
+        alertsToInsert.push({ service: svc, symptom: sym });
+      }
+      if (alertsToInsert.length === 0) alertsToInsert.push({ service: fallbackSvc, symptom: 'Alertmanager alert firing' });
+      title = alertsToInsert[0].symptom.slice(0, 72);
+    } else if (fmt === 'pagerduty') {
+      const pd = (payload.payload as Record<string, unknown>) ?? {};
+      const custom = (pd.custom_details as Record<string, unknown>) ?? {};
+      const svc = resolveSvc(String(custom.service ?? pd.source ?? fallbackSvc));
+      const sym = String(pd.summary ?? 'PagerDuty critical incident');
+      alertsToInsert.push({ service: svc, symptom: sym });
+      title = sym.slice(0, 72);
+    } else {
+      for (const rs of (payload.resourceSpans as Array<Record<string, unknown>>) ?? []) {
+        const attrs = ((rs.resource as Record<string, unknown>)?.attributes as Array<Record<string, unknown>>) ?? [];
+        const svcAttr = attrs.find((x) => x.key === 'service.name');
+        const svc = resolveSvc(String((svcAttr?.value as Record<string, unknown>)?.stringValue ?? fallbackSvc));
+        for (const sc of (rs.scopeSpans as Array<Record<string, unknown>>) ?? []) {
+          for (const sp of (sc.spans as Array<Record<string, unknown>>) ?? []) {
+            const st = (sp.status as Record<string, unknown>) ?? {};
+            if (st.code === 2 || st.code === 'STATUS_CODE_ERROR' || alertsToInsert.length === 0) {
+              alertsToInsert.push({ service: svc, symptom: String(st.message ?? sp.name ?? 'OTLP error span') });
+            }
+          }
+        }
+      }
+      if (alertsToInsert.length === 0) alertsToInsert.push({ service: fallbackSvc, symptom: 'OTLP span error burst' });
+      title = `${alertsToInsert[0].service}: ${alertsToInsert[0].symptom.slice(0, 56)}`;
+    }
+
+    this.db.begin();
+    try {
+      alertsToInsert.forEach((item, idx) => {
+        const aname = `alert-${win}-${idx}`;
+        this.db.execute(
+          `MATCH (s:Service {name: $svc})
+           CREATE (:Alert {
+             name: $name, window_id: $win, fingerprint: $name,
+             symptom: $sym, severity: 'critical', source: $fmt,
+             occurrence_count: 24, epoch: $ep
+           })-[:FIRED_ON]->(s)`,
+          JSON.stringify({
+            svc: item.service,
+            name: aname,
+            win,
+            sym: item.symptom,
+            fmt,
+            ep: latestCommitEpoch + 120 + idx * 18,
+          }),
+        );
+      });
+      this.db.commit();
+    } catch (err) {
+      this.db.rollback();
+      throw err;
+    }
+
+    const triage = this.triageStorm(win);
+    return {
+      windowId: win,
+      title: title || triage.title,
+      format: fmt,
+      scrubbedRedactions: count,
+      triage,
+    };
+  }
+
+  /**
+   * Creates a new Markdown runbook node in Relate WASM, inspects env vars for drift,
+   * and links it to its guarded service.
+   */
+  createRunbook(input: { title: string; service: string; body: string }): {
+    name: string;
+    title: string;
+    service: string;
+    driftStatus: 'VERIFIED' | 'DRIFTED';
+    brokenVars: string[];
+  } {
+    const cleanTitle = input.title.trim();
+    const cleanBody = input.body.trim();
+    if (!cleanTitle || !cleanBody) {
+      throw new Error('Runbook title and Markdown instructions are required.');
+    }
+    const rbName = `rb-${slug(cleanTitle) || `runbook-${Date.now() % 10000}`}`;
+    const ignoreWords = new Set([
+      'HTTP', 'HTTPS', 'JSON', 'YAML', 'GRPC', 'POST', 'GET', 'PUT', 'DELETE',
+      'TRUE', 'FALSE', 'NULL', 'NONE', 'WARN', 'INFO', 'ERROR', 'CRITICAL',
+      'HEAD', 'READ_ONLY', 'ROLLBACK', 'CAUTIOUS_MUTATION', 'DRIFTED', 'VERIFIED',
+    ]);
+    const varCandidates = new Set<string>();
+    for (const m of cleanBody.matchAll(/\b([A-Z][A-Z0-9_]{3,})\b/g)) {
+      if (!ignoreWords.has(m[1])) varCandidates.add(m[1]);
+    }
+
+    const brokenVars: string[] = [];
+    for (const v of varCandidates) {
+      const check = this.runQuery(
+        'MATCH (cv:ConfigVar {name: $name}) RETURN coalesce(cv.active_at_head, true) AS active',
+        { name: v },
+      );
+      if (check.rows.length > 0 && check.rows[0].active === false) {
+        brokenVars.push(v);
+      }
+    }
+
+    const driftStatus: 'VERIFIED' | 'DRIFTED' = brokenVars.length > 0 ? 'DRIFTED' : 'VERIFIED';
+    const vec = embedText(`${cleanTitle} ${cleanBody}`);
+
+    this.db.begin();
+    try {
+      this.db.execute(
+        `MATCH (s:Service {name: $svc})
+         MERGE (r:Runbook {name: $rb})
+         SET r.title = $title, r.drift_status = $status, r.severity = 'high',
+             r.body = $body, r.last_verified_epoch = 1796800000,
+             r.embedding = vector($vec, 64, FLOAT32)
+         MERGE (r)-[:GUARDS]->(s)`,
+        JSON.stringify({
+          svc: input.service,
+          rb: rbName,
+          title: cleanTitle,
+          status: driftStatus,
+          body: cleanBody,
+          vec,
+        }),
+      );
+      for (const v of varCandidates) {
+        this.db.execute(
+          `MATCH (r:Runbook {name: $rb})
+           MERGE (cv:ConfigVar {name: $v})
+           ON CREATE SET cv.active_at_head = true, cv.breaking = false, cv.replaced_by = ''
+           MERGE (r)-[:REFERENCES_VAR]->(cv)`,
+          JSON.stringify({ rb: rbName, v }),
+        );
+      }
+      this.db.commit();
+    } catch (err) {
+      this.db.rollback();
+      throw err;
+    }
+
+    return {
+      name: rbName,
+      title: cleanTitle,
+      service: input.service,
+      driftStatus,
+      brokenVars,
     };
   }
 }
