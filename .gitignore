@@ -28,3 +28,7 @@ vault/*/index.md
 vault/*/log.md
 vault/index.md
 vault/log.md
+
+# Vercel
+.vercel/
+.vercel

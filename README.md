@@ -11,11 +11,11 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-10B981.svg)](LICENSE)
 [![Relate 1.6.0](https://img.shields.io/badge/Relate-v1.6.0-0EA5E9.svg)](https://relatedb.ai/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-334155.svg)](pyproject.toml)
-[![WASM Demo](https://img.shields.io/badge/WASM-%40relate%2Frelate--wasm-10B981.svg)](https://sreejesh06.github.io/opsvault/)
+[![WASM Demo](https://img.shields.io/badge/WASM-%40relate%2Frelate--wasm-10B981.svg)](https://opsvault-olive.vercel.app)
 [![MCP Server](https://img.shields.io/badge/MCP-opsvault--mcp-0EA5E9.svg)](src/opsvault/mcp_server.py)
 
 <p>
-  <a href="https://sreejesh06.github.io/opsvault/"><strong>Live WASM War Room</strong></a> ·
+  <a href="https://opsvault-olive.vercel.app"><strong>Live WASM War Room</strong></a> ·
   <a href="#use-case"><strong>Use Case</strong></a> ·
   <a href="#how-it-uses-relate"><strong>How It Uses Relate</strong></a> ·
   <a href="#evaluation--benchmark"><strong>120-Case Benchmark</strong></a> ·
