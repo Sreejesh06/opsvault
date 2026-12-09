@@ -21,20 +21,20 @@ function sidebarStatusText(activeTab: StudioTabId, triage: StormTriageResult | n
   switch (activeTab) {
     case 'warroom':
       return triage
-        ? `${triage.teamsSparedWakeup} teams kept asleep · paged ${triage.rootOwnerTeam}`
-        : 'Quarantining drifted runbooks via HNSW pre-filter';
+        ? `${triage.teamsSparedWakeup} teams kept asleep · ${triage.rootOwnerTeam}`
+        : 'HNSW pre-filter quarantines stale runbooks';
     case 'preflight':
-      return 'Uncommitted tx sandbox ready · guarantees clean rollback';
+      return 'Uncommitted sandbox · guaranteed rollback';
     case 'byo':
-      return 'Isolated WASM RelateDb · zero uploads leave browser';
+      return 'Isolated WASM RelateDb · zero uploads';
     case 'ingest':
-      return 'Scrubbing DSNs & JWTs before graph attribution';
+      return 'Pre-WAL credential scrubbing enabled';
     case 'drift':
-      return 'Auditing direct paths & 1..4 hop upstream contracts';
+      return 'Auditing paths and 1..4 hop contracts';
     case 'rehearse':
-      return 'Step-by-step edge rewiring inside db.begin()';
+      return 'Stepwise edge rewiring inside db.begin()';
     case 'cypher':
-      return 'conn.classify() planner gate active on read queries';
+      return 'conn.classify() read-only planner gate';
   }
 }
 
@@ -44,26 +44,26 @@ export const MascotCompanion: React.FC<Props> = (props) => {
     return (
       <div className="surface-card p-4 flex flex-col items-center text-center gap-3 relative overflow-hidden">
         <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-24 opacity-70"
+          className="pointer-events-none absolute inset-x-0 top-0 h-24 opacity-65"
           style={{
             background:
-              'radial-gradient(circle at 50% 20%, rgba(232, 128, 74, 0.14), rgba(10, 10, 10, 0) 72%)',
+              'radial-gradient(circle at 50% 20%, rgba(229, 154, 89, 0.14), rgba(19, 20, 23, 0) 72%)',
           }}
         />
         <img
           src="./mascot-sentinel.png"
           alt="OpsVault CRT graph sentinel mascot"
-          className="relative h-36 w-auto object-contain select-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.75)]"
+          className="relative h-36 w-auto object-contain select-none drop-shadow-[0_12px_20px_rgba(0,0,0,0.45)]"
         />
         <div className="relative w-full surface-inset px-3 py-2 text-left space-y-1">
-          <div className="flex items-center justify-between text-[10px] font-mono">
-            <span className="text-[#E8804A] uppercase tracking-[0.12em]">Sentinel status</span>
-            <span className="inline-flex items-center gap-1 text-[#00C950] tabular-nums">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#00C950]" />
+          <div className="flex items-center justify-between text-[11px] font-medium">
+            <span className="text-[#E59A59]">Sentinel</span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] text-[#3ECF8E] tabular-nums">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#3ECF8E]" />
               {bootMs}ms boot
             </span>
           </div>
-          <p className="text-[11px] font-mono text-[#BEBEBE] leading-snug tabular-nums">
+          <p className="text-[11px] font-mono text-[#A1A1AA] leading-snug tabular-nums">
             {triage
               ? `${triage.teamsSparedWakeup} teams kept asleep · ${triage.rootOwnerTeam} paged on ${triage.commitSha}`
               : 'Indexing 422 nodes and 651 causal edges in WebAssembly'}
@@ -74,17 +74,15 @@ export const MascotCompanion: React.FC<Props> = (props) => {
   }
 
   return (
-    <div className="surface-inset p-2.5 flex items-center gap-2.5">
+    <div className="rounded-lg border border-white/[0.07] bg-[#1E2026]/80 px-2.5 py-2 flex items-center gap-2.5">
       <img
         src="./mascot-sentinel.png"
         alt="OpsVault sentinel"
-        className="h-10 w-10 object-contain shrink-0 select-none"
+        className="h-8 w-8 object-contain shrink-0 select-none"
       />
       <div className="min-w-0 flex-1">
-        <div className="text-[10px] font-mono uppercase tracking-[0.12em] text-[#E8804A]">
-          Vault sentinel
-        </div>
-        <div className="text-[11px] font-mono text-[#BEBEBE] leading-tight line-clamp-2 tabular-nums">
+        <div className="text-[11px] font-medium text-[#F2F3F5]">Sentinel</div>
+        <div className="text-[10.5px] font-mono text-[#A1A1AA] leading-tight line-clamp-2 tabular-nums">
           {sidebarStatusText(props.activeTab, props.triage)}
         </div>
       </div>

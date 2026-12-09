@@ -64,109 +64,125 @@ export const PayloadIngestorView: React.FC<Props> = ({ vault }) => {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="surface-card p-4 space-y-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="kicker-mono mb-1">Pre-WAL scrubber &amp; attribution</div>
-            <h2 className="text-[15px] font-medium text-[#FAFAFA] flex items-center gap-2">
-              <IconIngest size={15} className="text-[#E8804A]" />
-              Live telemetry payload ingest (Sentry / Alertmanager / PagerDuty / OTLP)
-            </h2>
-            <p className="text-xs text-[#737373] mt-1 max-w-[68ch]">
-              Strips Postgres DSNs, JWTs, and credentials client-side, then matches crashed stack frames or alert waves inside <code className="text-[#BEBEBE]">@relate/relate-wasm</code>.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {presetKeys.map((k) => (
-              <button
-                type="button"
-                key={k}
-                onClick={() => selectPreset(k)}
-                className={`px-2.5 py-1 rounded-[6px] border text-[11px] font-mono transition-colors duration-150 ${
-                  activeKey === k
-                    ? 'border-[#E8804A]/60 bg-[#D25611]/15 text-[#FAFAFA]'
-                    : 'border-white/[0.08] bg-[#0B0B0B] text-[#737373] hover:text-[#BEBEBE]'
-                }`}
-              >
-                {k}
-              </button>
-            ))}
-          </div>
+    <div className="flex flex-col flex-1 h-full bg-[#18191E]">
+      {/* Top Toolbar */}
+      <div className="px-4 py-2.5 border-b border-white/[0.07] flex flex-wrap items-center justify-between gap-2 bg-[#18191E]">
+        <div className="flex items-center gap-2 text-xs font-medium text-[#F2F3F5]">
+          <IconIngest size={14} className="text-[#E59A59]" />
+          <span>Telemetry payload ingestor</span>
+          <span className="text-[#71717A] font-normal hidden sm:inline">
+            · Sentry, Alertmanager, PagerDuty, OTLP
+          </span>
         </div>
 
-        <textarea
-          id="payload-json-input"
-          name="payload-json"
-          aria-label="Telemetry payload JSON"
-          value={payloadText}
-          onChange={(e) => setPayloadText(e.target.value)}
-          rows={11}
-          spellCheck={false}
-          className="w-full surface-inset p-3 font-mono text-xs text-[#BEBEBE] focus:outline-none focus:border-[#E8804A]"
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={handleRun}
-            className="px-4 py-1.5 rounded-[6px] bg-[#FAFAFA] hover:bg-[#E5E5E5] text-xs font-mono text-[#0A0A0A] inline-flex items-center gap-1.5 transition-colors duration-150"
-          >
-            <IconPlay size={12} /> Scrub &amp; triage in Relate WASM
-          </button>
-          {result && (
-            <span className="text-[11px] font-mono text-[#737373] tabular-nums">
-              Format: <strong className="text-[#FAFAFA]">{result.format.toUpperCase()}</strong> · {result.elapsedMs} ms
-            </span>
-          )}
+        <div className="flex flex-wrap gap-1">
+          {presetKeys.map((k) => (
+            <button
+              type="button"
+              key={k}
+              onClick={() => selectPreset(k)}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-mono transition-colors duration-150 ${
+                activeKey === k
+                  ? 'bg-[#262932] text-[#F2F3F5] border border-white/[0.12]'
+                  : 'text-[#71717A] hover:text-[#A1A1AA] border border-transparent'
+              }`}
+            >
+              {k}
+            </button>
+          ))}
         </div>
       </div>
 
-      {error && (
-        <div className="surface-card border-[#E40014]/45 bg-[#E40014]/12 p-4 text-xs font-mono text-[#FF8A94] flex items-center gap-2">
-          <IconAlert size={14} className="shrink-0" /> {error}
-        </div>
-      )}
-
-      {result && !error && (
-        <div className="grid md:grid-cols-3 gap-3">
-          <div className="surface-card p-4 space-y-1.5">
-            <div className="kicker-mono text-[#737373]">Attributed root cause</div>
-            <div className="text-base font-mono font-medium text-[#00C950]">{result.rootService}</div>
-            <div className="text-xs font-mono text-[#E8804A]">Commit: {result.commitSha}</div>
-            <div className="text-[11px] font-mono text-[#737373]">Via: {result.attributionVia}</div>
-            <div className="text-xs text-[#BEBEBE] pt-1">{result.commitMessage}</div>
+      {/* Main Split Pane */}
+      <div className="grid lg:grid-cols-[1.15fr_0.85fr] divide-y lg:divide-y-0 lg:divide-x divide-white/[0.07] flex-1">
+        {/* Left: Raw JSON Editor & Action Bar */}
+        <div className="flex flex-col bg-[#15161B]">
+          <div className="flex-1 p-4 flex flex-col gap-3">
+            <label htmlFor="payload-json-input" className="text-xs font-medium text-[#A1A1AA]">
+              Webhook or trace JSON payload (credentials scrubbed client-side before WAL write)
+            </label>
+            <textarea
+              id="payload-json-input"
+              name="payload-json"
+              aria-label="Telemetry payload JSON"
+              value={payloadText}
+              onChange={(e) => setPayloadText(e.target.value)}
+              rows={15}
+              spellCheck={false}
+              className="flex-1 w-full rounded-md border border-white/[0.08] bg-[#18191E] p-3 font-mono text-xs text-[#F2F3F5] focus:outline-none focus:border-[#E59A59]"
+            />
           </div>
-
-          <div className="surface-card p-4 space-y-1.5">
-            <div className="kicker-mono text-[#737373]">Pre-WAL secret scrubber</div>
-            <div className="text-base font-mono font-medium text-[#FAFAFA] tabular-nums">
-              {result.scrubbedRedactions} secret(s) redacted
-            </div>
-            {result.matchedFrames.length > 0 && (
-              <div className="pt-1 space-y-1">
-                <div className="kicker-mono text-[#00C950]">Matched stack frames</div>
-                {result.matchedFrames.map((f, i) => (
-                  <div key={i} className="text-[11px] font-mono text-[#BEBEBE]">
-                    {f.code_path} {'→'} {f.commit_sha} ({f.service})
-                  </div>
-                ))}
-              </div>
+          <div className="px-4 py-2.5 border-t border-white/[0.07] bg-[#18191E] flex flex-wrap items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={handleRun}
+              className="px-3.5 py-1.5 rounded-md bg-[#EDEDEF] hover:bg-white text-xs font-medium text-[#141519] inline-flex items-center gap-1.5 transition-colors duration-150"
+            >
+              <IconPlay size={12} /> Scrub &amp; triage in Relate WASM
+            </button>
+            {result && (
+              <span className="text-[11px] font-mono text-[#71717A] tabular-nums">
+                {result.format.toUpperCase()} · {result.elapsedMs} ms
+              </span>
             )}
           </div>
-
-          <div className="surface-card border-[#00C950]/35 bg-[#00C950]/[0.06] p-4 space-y-1.5">
-            <div className="kicker-mono text-[#00C950] flex items-center gap-1.5">
-              <IconCheck size={13} /> Verified runbook
-            </div>
-            <div className="font-mono text-sm text-[#FAFAFA]">{result.recommendedRunbook?.runbook}</div>
-            <div className="text-xs text-[#BEBEBE]">{result.recommendedRunbook?.title}</div>
-            <div className="text-[11px] font-mono text-[#00C950] tabular-nums">
-              Combined score: {result.recommendedRunbook?.combinedScore}
-            </div>
-          </div>
         </div>
-      )}
+
+        {/* Right: Structured Attribution & Pre-WAL Audit Rail */}
+        <div className="bg-[#1B1D23] p-4 divide-y divide-white/[0.07]">
+          {error && (
+            <div className="pb-4 text-xs font-mono text-[#F06E6E] flex items-center gap-2">
+              <IconAlert size={14} className="shrink-0" /> {error}
+            </div>
+          )}
+
+          {result && !error && (
+            <>
+              <div className="pb-4 space-y-1.5">
+                <div className="text-xs font-medium text-[#A1A1AA]">Attributed root cause</div>
+                <div className="text-base font-mono font-medium text-[#3ECF8E]">{result.rootService}</div>
+                <div className="text-xs font-mono text-[#E59A59]">
+                  Commit {result.commitSha} · {result.attributionVia}
+                </div>
+                <div className="text-xs text-[#A1A1AA] pt-0.5">{result.commitMessage}</div>
+              </div>
+
+              <div className="py-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-[#A1A1AA]">Pre-WAL secret scrubber</span>
+                  <span className="text-xs font-mono text-[#F2F3F5] tabular-nums">
+                    {result.scrubbedRedactions} secret(s) redacted
+                  </span>
+                </div>
+                {result.matchedFrames.length > 0 && (
+                  <div className="space-y-1 pt-1">
+                    <div className="text-[11px] text-[#71717A]">Matched stack frames</div>
+                    {result.matchedFrames.map((f, i) => (
+                      <div key={i} className="text-[11px] font-mono text-[#F2F3F5] rounded bg-[#15161B] border border-white/[0.06] px-2.5 py-1.5">
+                        {f.code_path} {'→'} {f.commit_sha} ({f.service})
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="pt-4 space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-[#A1A1AA]">Recommended runbook</span>
+                  <span className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-mono bg-[#3ECF8E]/12 text-[#3ECF8E]">
+                    <IconCheck size={11} /> VERIFIED
+                  </span>
+                </div>
+                <div className="font-mono text-sm text-[#F2F3F5]">{result.recommendedRunbook?.runbook}</div>
+                <div className="text-xs text-[#A1A1AA]">{result.recommendedRunbook?.title}</div>
+                <div className="text-[11px] font-mono text-[#3ECF8E] tabular-nums">
+                  Combined score: {result.recommendedRunbook?.combinedScore}
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
     </div>
   );
 };
