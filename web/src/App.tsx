@@ -280,11 +280,13 @@ export function App() {
       `MATCH (r:Runbook)-[:GUARDS]->(s:Service)
        OPTIONAL MATCH (r)-[:REFERENCES_VAR]->(v:ConfigVar) WHERE v.active_at_head = false
        OPTIONAL MATCH (c:Commit)-[:CHANGED_VAR]->(v)
+       OPTIONAL MATCH (r)-[:REFERENCES_PATH]->(p:CodePath) WHERE p.exists_at_head = false
+       OPTIONAL MATCH (cp_c:Commit)-[:TOUCHED_PATH]->(p)
        RETURN r.name AS runbook, r.title AS title, s.name AS service,
               r.drift_status AS drift_status, r.body AS body,
-              coalesce(v.name, '') AS broken_symbol,
-              coalesce(v.replaced_by, '') AS replacement,
-              coalesce(c.sha, 'HEAD') AS commit_sha
+              coalesce(v.name, p.path, '') AS broken_symbol,
+              coalesce(v.replaced_by, p.replaced_by, '') AS replacement,
+              coalesce(c.sha, cp_c.sha, 'HEAD') AS commit_sha
        ORDER BY r.drift_status ASC, r.name ASC`,
     );
     const bySlug = new Map<string, RunbookRow>();

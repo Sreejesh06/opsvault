@@ -73,7 +73,7 @@ class OpsGraphDB:
     def __init__(self, database: str | Path = "data/opsvault.rl", read_only: bool = False):
         self.database = str(database)
         self.read_only = read_only
-        self.conn = relate.connect(self.database)
+        self.conn = relate.connect(self.database, read_only=self.read_only)
 
     def close(self) -> None:
         if not self.conn.closed:

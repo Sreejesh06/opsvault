@@ -1248,6 +1248,14 @@ def _compile_rl_and_indexes() -> dict[str, Any]:
     finally:
         conn.close()
 
+    # Embed ADR-0649 ontology.yaml directly inside data/opsvault.rl (preview='ontology')
+    ontology_yaml_text = (VAULT_DIR / "ontology.yaml").read_text(encoding="utf-8")
+    ont_conn = relate.connect(str(RL_PATH), preview="ontology")
+    try:
+        ont_conn.execute("CALL db.ontology.set($yaml)", {"yaml": ontology_yaml_text}).consume()
+    finally:
+        ont_conn.close()
+
     return {
         "clone_stdout": proc.stdout.strip(),
         "rl_bytes": RL_PATH.stat().st_size,

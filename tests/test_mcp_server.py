@@ -1,4 +1,4 @@
-"""Tests for the 6-tool OpsVault MCP server (`opsvault-mcp`)."""
+"""Tests for the 9-tool OpsVault MCP server (`opsvault-mcp`)."""
 
 from __future__ import annotations
 

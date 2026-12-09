@@ -1,4 +1,4 @@
-name: Deploy Browser War Room
+name: Deploy Web Studio
 
 on:
   push:

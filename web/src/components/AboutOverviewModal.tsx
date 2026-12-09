@@ -12,7 +12,7 @@ const BENCHMARK_ROWS = [
     rootAccuracy: '95.0%',
     precisionAt1: '93.3%',
     poisonRate: '0.0%',
-    medianMs: '1.19 ms',
+    medianMs: '1.22 ms',
     highlight: true,
   },
   {
@@ -20,7 +20,7 @@ const BENCHMARK_ROWS = [
     rootAccuracy: '75.0%',
     precisionAt1: '54.2%',
     poisonRate: '35.8%',
-    medianMs: '0.31 ms',
+    medianMs: '0.32 ms',
     highlight: false,
   },
   {
@@ -28,7 +28,7 @@ const BENCHMARK_ROWS = [
     rootAccuracy: '72.5%',
     precisionAt1: '50.0%',
     poisonRate: '33.3%',
-    medianMs: '0.69 ms',
+    medianMs: '0.74 ms',
     highlight: false,
   },
 ];

@@ -332,6 +332,19 @@ export class BrowserOpsVault {
   }
 
   static loadSeedIntoDb(db: RelateDb, seed: SeedBundle): void {
+    const rangeIndexes = [
+      'CREATE RANGE INDEX idx_service_name IF NOT EXISTS FOR (n:Service) ON (n.name)',
+      'CREATE RANGE INDEX idx_runbook_name IF NOT EXISTS FOR (n:Runbook) ON (n.name)',
+      'CREATE RANGE INDEX idx_commit_name IF NOT EXISTS FOR (n:Commit) ON (n.name)',
+      'CREATE RANGE INDEX idx_codepath_name IF NOT EXISTS FOR (n:CodePath) ON (n.name)',
+      'CREATE RANGE INDEX idx_configvar_name IF NOT EXISTS FOR (n:ConfigVar) ON (n.name)',
+      'CREATE RANGE INDEX idx_incident_name IF NOT EXISTS FOR (n:Incident) ON (n.name)',
+      'CREATE RANGE INDEX idx_alert_window IF NOT EXISTS FOR (n:Alert) ON (n.window_id)',
+    ];
+    for (const stmt of rangeIndexes) {
+      db.execute(stmt, null);
+    }
+
     db.begin();
     try {
       for (const [label, items] of Object.entries(seed.nodes)) {
@@ -383,16 +396,15 @@ export class BrowserOpsVault {
   }
 
   static async create(): Promise<BrowserOpsVault> {
-    const t0 = performance.now();
-    await initWasm();
-    const resp = await fetch('./opsvault-seed.json');
+    const [, resp] = await Promise.all([initWasm(), fetch('./opsvault-seed.json')]);
     if (!resp.ok) {
       throw new Error(`Failed to fetch opsvault-seed.json (${resp.status})`);
     }
     const seed = (await resp.json()) as SeedBundle;
+    const tEngine = performance.now();
     const db = new RelateDb(false);
     BrowserOpsVault.loadSeedIntoDb(db, seed);
-    return new BrowserOpsVault(db, seed, Math.round(performance.now() - t0));
+    return new BrowserOpsVault(db, seed, Math.round(performance.now() - tEngine));
   }
 
   static fromSeedInTest(db: RelateDb, seed: SeedBundle): BrowserOpsVault {
@@ -761,6 +773,18 @@ RETURN r.name AS runbook, r.title AS title, vec_score, collect(DISTINCT s.name) 
     for (const p of pathReplacements) {
       healedBody = healedBody.split(p.oldPath).join(p.newPath);
       diffLines.push(`- - '[[CodePath/${p.oldId}]]'`, `+ - '[[CodePath/cp-${slug(p.newPath)}]]'`);
+    }
+
+    const origLines = originalBody.split('\n');
+    const nextLines = healedBody.split('\n');
+    const maxLines = Math.max(origLines.length, nextLines.length);
+    for (let i = 0; i < maxLines; i++) {
+      const origLine = origLines[i] ?? '';
+      const nextLine = nextLines[i] ?? '';
+      if (origLine !== nextLine) {
+        if (origLine) diffLines.push(`- ${origLine}`);
+        if (nextLine) diffLines.push(`+ ${nextLine}`);
+      }
     }
 
     const beforeBroken = this.countBrokenRefs(runbookName);

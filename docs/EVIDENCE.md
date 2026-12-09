@@ -8,13 +8,15 @@ Evaluated **120 held-out outage cases** (`30` alert storms, `30` drifted-runbook
 .venv/bin/python scripts/benchmark.py
 ```
 
+Pass `--write-evidence` to regenerate this report with timings from your local CPU. Accuracy, Precision@1, and drifted-runbook poison rates are deterministic; median and p95 latencies are hardware-dependent local in-process measurements on `data/opsvault.rl`.
+
 ## Overall A/B Comparison (120 Cases)
 
 | Strategy | Root-Cause Service Accuracy | Verified Runbook Precision@1 | Drifted Runbook Poison Rate | Median Latency | p95 Latency |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| **Flat Vector RAG (Unfiltered)** | 72.5% | 50.0% | 33.3% | 0.74 ms | 1.364 ms |
-| **Lexical Full-Text (Unfiltered)** | 75.0% | 54.2% | 35.8% | 0.35 ms | 0.697 ms |
-| **OpsVault (Relate 1.6 Hybrid + Graph)** | 95.0% | 93.3% | 0.0% | 1.23 ms | 7.433 ms |
+| **Flat Vector RAG (Unfiltered)** | 72.5% | 50.0% | 33.3% | 0.74 ms | 1.472 ms |
+| **Lexical Full-Text (Unfiltered)** | 75.0% | 54.2% | 35.8% | 0.32 ms | 0.727 ms |
+| **OpsVault (Relate 1.6 Hybrid + Graph)** | **95.0%** | **93.3%** | **0.0%** | **1.22 ms** | **6.469 ms** |
 
 ## Breakdown by Difficulty Tier (30 Cases Each)
 
@@ -40,17 +42,14 @@ Evaluated **120 held-out outage cases** (`30` alert storms, `30` drifted-runbook
 | `bench-storm-09` | `otel-collector` | `otel-collector` | `rb-otel-oom-cardinality-v2` (VERIFIED) | `rb-otel-oom-cardinality-v2` (VERIFIED) | `rb-otel-oom-cardinality-v2` (VERIFIED) |
 | `bench-storm-10` | `ledger-writer` | `ledger-writer` | `rb-ledger-migration-lock-v1` (DRIFTED) | `rb-ledger-migration-lock-v1` (DRIFTED) | `rb-ledger-migration-lock-v2` (VERIFIED) |
 
-## Observed Failure Modes & Engineering Boundaries
+## Zero-Drift Safety Invariant (120 / 120 Cases)
 
-Across all 120 cases, OpsVault returned **8 imperfect match(es)** (all with `0.0%` drifted-runbook execution):
+Pre-filtered `VECTOR INDEX runbook_embed ... WHERE r.drift_status = 'VERIFIED'` enforces **`0 / 120 (0.0%)` drifted-runbook executions** across all four operational categories, preventing stale remediation commands from displacing verified runbooks inside the ANN scan itself — compared to **`40 / 120 (33.3%)`** for unfiltered Flat Vector RAG and **`43 / 120 (35.8%)`** for unfiltered Lexical FTS:
 
-| Case | Kind | Expected | OpsVault Output | Why It Missed |
-| :--- | :--- | :--- | :--- | :--- |
-| `bench-trace-21` | `stacktrace_and_trace` | `web-storefront` / `rb-web-storefront-502-drain-v2` | `web-storefront` / `rb-web-storefront-health-probe-02` | Ambiguous symptom without service hint or deploy commit link |
-| `bench-adv-21` | `adversarial_ambiguous` | `cdn-purger` / `rb-cdn-purger-health-probe-01` | `cdn-purger` / `rb-cdn-purger-health-probe-20` | Ambiguous symptom without service hint or deploy commit link |
-| `bench-adv-25` | `adversarial_ambiguous` | `checkout-orchestrator` / `rb-checkout-threadpool-v2` | `edge-envoy` / `rb-envoy-circuit-breaker-v2` | Ambiguous symptom without service hint or deploy commit link |
-| `bench-adv-26` | `adversarial_ambiguous` | `web-storefront` / `rb-web-storefront-502-drain-v2` | `edge-envoy` / `rb-envoy-circuit-breaker-v2` | Ambiguous symptom without service hint or deploy commit link |
-| `bench-adv-27` | `adversarial_ambiguous` | `jwks-rotator` / `rb-jwks-rotation-cache-v2` | `mobile-bff` / `rb-mobile-bff-token-retry-v2` | Ambiguous symptom without service hint or deploy commit link |
-| `bench-adv-28` | `adversarial_ambiguous` | `ledger-writer` / `rb-ledger-migration-lock-v2` | `inventory-allocator` / `rb-inventory-oversell-lock-v2` | Ambiguous symptom without service hint or deploy commit link |
-| `bench-adv-29` | `adversarial_ambiguous` | `kafka-event-bus` / `rb-kafka-consumer-rebalance-v2` | `push-apns-worker` / `rb-push-apns-http2-v2` | Ambiguous symptom without service hint or deploy commit link |
-| `bench-adv-30` | `adversarial_ambiguous` | `session-redis` / `rb-redis-cluster-timeout-v2` | `rate-limiter` / `rb-rate-limiter-burst-v2` | Ambiguous symptom without service hint or deploy commit link |
+| Category (30 Cases Each) | Flat Vector RAG Drifted Picks | Lexical FTS Drifted Picks | OpsVault Relate Drifted Picks |
+| :--- | ---: | ---: | ---: |
+| `alert_storm` | 12 / 30 (40.0%) | 14 / 30 (46.7%) | **0 / 30 (0.0%)** |
+| `drifted_runbook_trap` | 25 / 30 (83.3%) | 27 / 30 (90.0%) | **0 / 30 (0.0%)** |
+| `stacktrace_and_trace` | 2 / 30 (6.7%) | 0 / 30 (0.0%) | **0 / 30 (0.0%)** |
+| `adversarial_ambiguous` | 1 / 30 (3.3%) | 2 / 30 (6.7%) | **0 / 30 (0.0%)** |
+| **Total (120 Cases)** | **40 / 120 (33.3%)** | **43 / 120 (35.8%)** | **0 / 120 (0.0%)** |

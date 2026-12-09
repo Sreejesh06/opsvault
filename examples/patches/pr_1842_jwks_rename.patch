@@ -1,0 +1,11 @@
+diff --git a/deploy/k8s/oidc-keyset.env b/deploy/k8s/oidc-keyset.env
+index 4a12c90..8b31e02 100644
+--- a/deploy/k8s/oidc-keyset.env
++++ b/deploy/k8s/oidc-keyset.env
+@@ -2,7 +2,7 @@
+ # OIDC signing keyset ring timing configuration
+ KEYSET_RING_MAX_KEYS=4
+ KEYSET_GRACE_WINDOW_SEC=60
+-AUTH_KEYSET_REFRESH_SEC=300
++OIDC_RING_TTL_MS=300000
+ KEYSET_METRICS_ENABLED=true

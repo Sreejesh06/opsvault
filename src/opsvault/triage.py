@@ -8,7 +8,7 @@ import time
 from typing import Any
 
 from opsvault.db import OpsGraphDB
-from opsvault.embeddings import EMBEDDING_DIM, embed_text
+from opsvault.embeddings import EMBEDDING_DIM, cosine_similarity, embed_text
 from opsvault.scrubber import scrub_text
 
 
@@ -236,6 +236,28 @@ def triage_storm(
             {"vec": query_vec},
         )
         safe_candidates = vec_res.rows
+        if not safe_candidates:
+            # Raw Markdown ./vault stores omit precomputed vector properties on disk
+            raw_res = db.query_readonly(
+                """
+                MATCH (r:Runbook)
+                WHERE r.drift_status = 'VERIFIED'
+                OPTIONAL MATCH (r)-[:GUARDS]->(guarded:Service)
+                RETURN r.name AS runbook,
+                       r.title AS title,
+                       r.body AS body,
+                       r.drift_status AS drift_status,
+                       r.severity AS severity,
+                       collect(DISTINCT guarded.name) AS guarded_services
+                """
+            )
+            scored_rows: list[dict[str, Any]] = []
+            for row in raw_res.rows:
+                rb_text = f"{row.get('title') or ''} {row.get('body') or ''}"
+                score = cosine_similarity(query_vec, embed_text(rb_text))
+                scored_rows.append({**row, "vec_score": score})
+            scored_rows.sort(key=lambda r: float(r["vec_score"]), reverse=True)
+            safe_candidates = scored_rows[:12]
 
     # 2. Optional FULLTEXT keyword reinforcement (sanitize punctuation for Tantivy query parser)
     fts_scores: dict[str, float] = {}

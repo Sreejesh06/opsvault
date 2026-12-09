@@ -142,13 +142,17 @@ def scan_local_repository(repo_path: str, output_store: str = "data/scanned.rl")
 
 @mcp.tool()
 def preflight_deploy_impact(
-    service: str,
+    service: str = "",
     rename_var: str = "",
     delete_path: str = "",
     summary: str = "",
+    patch_text: str = "",
     database: str = DEFAULT_DB,
 ) -> str:
-    """Simulate a proposed deploy or config change in an uncommitted Relate transaction, then roll back."""
+    """Simulate a proposed deploy, config change, or unified git diff in an uncommitted Relate transaction, then roll back."""
+    if not service.strip() and not patch_text.strip():
+        return json.dumps({"error": "Provide either service or patch_text."}, indent=2)
+
     parsed_rename: tuple[str, str] | None = None
     if rename_var.strip():
         if "=" not in rename_var:
@@ -158,10 +162,11 @@ def preflight_deploy_impact(
     with OpsGraphDB(database, read_only=False) as db:
         result = preflight_change(
             db,
-            service=service,
+            service=service.strip() or None,
             rename_var=parsed_rename,
             delete_path=delete_path.strip() or None,
             summary=summary,
+            patch_text=patch_text.strip() or None,
         )
     return json.dumps(result, indent=2, default=str)
 

@@ -183,4 +183,39 @@ describe('OpsVault Relate WASM Engine', () => {
 
     customVault.db.free();
   });
+
+  it('includes prose body diff lines in prepareHealPlan and heals all drifted vars in multi-var custom stacks', () => {
+    const vault = createVault();
+    const plan = vault.prepareHealPlan('rb-pgbouncer-pool-saturation-legacy');
+    const diffLines = plan.unifiedDiff.split('\n');
+    expect(diffLines.some((l) => l.startsWith('- ') && l.includes('DB_POOL_MAX'))).toBe(true);
+    expect(diffLines.some((l) => l.startsWith('+ ') && l.includes('PG_MAX_POOL_SIZE'))).toBe(true);
+    expect(plan.healedBody).toContain('PG_MAX_POOL_SIZE');
+    expect(plan.healedBody).not.toContain('DB_POOL_MAX');
+
+    const compose = `services:
+  api:
+    depends_on:
+      - postgres
+  postgres:
+    image: postgres:16`;
+    const envTxt = 'PG_MAX_POOL_SIZE=40\nREDIS_TIMEOUT_MS=2500\n';
+    const runbookMd = `# Multi-Var Recovery\nservice: api\nCheck LEGACY_POOL_SIZE and OLD_CACHE_TIMEOUT_MS before restart.`;
+    const customSeed = buildSeedFromCustomStack('multi-var-stack', compose, envTxt, runbookMd);
+    const changedVarEdges = customSeed.edges.filter((e) => e.rel_type === 'CHANGED_VAR');
+    expect(changedVarEdges.map((e) => e.to_name).sort()).toEqual(['LEGACY_POOL_SIZE', 'OLD_CACHE_TIMEOUT_MS']);
+
+    const customVault = BrowserOpsVault.fromCustomSeed(customSeed);
+    const customPlan = customVault.prepareHealPlan('rb-multi-var-recovery');
+    expect(customPlan.beforeBrokenRefs).toBe(2);
+    expect(customPlan.varReplacements.map((v) => v.oldVar).sort()).toEqual(['LEGACY_POOL_SIZE', 'OLD_CACHE_TIMEOUT_MS']);
+
+    customVault.db.begin();
+    const duringBroken = customVault.applyHealInsideOpenTx(customPlan);
+    expect(duringBroken).toBe(0);
+    customVault.db.commit();
+    expect(customVault.countBrokenRefs('rb-multi-var-recovery')).toBe(0);
+
+    customVault.db.free();
+  });
 });

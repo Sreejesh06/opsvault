@@ -9,6 +9,8 @@ import sys
 from pathlib import Path
 
 import click
+import relate
+import yaml
 from rich.console import Console
 from rich.table import Table
 
@@ -42,12 +44,32 @@ def main(ctx: click.Context, database: str) -> None:
     ctx.obj["database"] = database
 
 
+def _read_embedded_ontology_id(database: str) -> str | None:
+    """Safely inspect embedded Relate ontology metadata without mutating the store."""
+    ont_conn = None
+    try:
+        ont_conn = relate.connect(database, read_only=True, preview="ontology")
+        rows = [dict(r) for r in ont_conn.execute("CALL db.ontology.get()")]
+        if not rows or not rows[0].get("ontology"):
+            return None
+        parsed = yaml.safe_load(str(rows[0]["ontology"]))
+        if isinstance(parsed, dict) and parsed.get("id"):
+            return str(parsed["id"])
+    except Exception:
+        return None
+    finally:
+        if ont_conn is not None and not ont_conn.closed:
+            ont_conn.close()
+    return None
+
+
 @main.command()
 @click.option("--json", "as_json", is_flag=True, help="Emit machine-readable JSON.")
 @click.pass_context
 def stats(ctx: click.Context, as_json: bool) -> None:
-    """Show graph node/relationship inventory and Relate index status."""
-    with OpsGraphDB(ctx.obj["database"], read_only=True) as db:
+    """Show graph node/relationship inventory, memory footprint, and Relate index status."""
+    database = str(ctx.obj["database"])
+    with OpsGraphDB(database, read_only=True) as db:
         nodes = db.query_readonly(
             "MATCH (n) RETURN labels(n)[0] AS label, count(*) AS cnt ORDER BY cnt DESC"
         )
@@ -58,26 +80,35 @@ def stats(ctx: click.Context, as_json: bool) -> None:
             "MATCH (r:Runbook) RETURN r.drift_status AS status, count(*) AS cnt ORDER BY cnt DESC"
         )
         indexes = db.query_readonly("SHOW INDEXES YIELD name, type, entityType RETURN name, type, entityType")
+        memory_usage_bytes = int(db.conn.memory_usage().used)
+
+    embedded_ontology_id = _read_embedded_ontology_id(database)
 
     payload = {
-        "database": ctx.obj["database"],
+        "database": database,
         "nodes": nodes.rows,
         "relationships": rels.rows,
         "runbook_status": drift_counts.rows,
         "indexes": indexes.rows,
+        "memory_usage_bytes": memory_usage_bytes,
+        "embedded_ontology_id": embedded_ontology_id,
         "query_ms": round(nodes.elapsed_ms + rels.elapsed_ms, 3),
     }
     if as_json:
         _print_json(payload)
         return
 
-    tbl = Table(title=f"OpsVault Store ({ctx.obj['database']})")
+    tbl = Table(title=f"OpsVault Store ({database})")
     tbl.add_column("Label", style="cyan")
     tbl.add_column("Count", justify="right", style="green")
     for row in nodes.rows:
         tbl.add_row(str(row["label"]), str(row["cnt"]))
     console.print(tbl)
     console.print(f"Indexes: {', '.join(str(i['name']) for i in indexes.rows)}")
+    console.print(
+        f"Memory Used: {memory_usage_bytes:,} bytes | "
+        f"Embedded Ontology: {embedded_ontology_id or 'none'}"
+    )
 
 
 @main.command()
@@ -301,31 +332,69 @@ def heal(ctx: click.Context, runbook: str | None, heal_all: bool, apply: bool, v
 
 
 @main.command()
-@click.option("--service", required=True, help="Target service being modified in the proposed change.")
+@click.option("--service", default=None, help="Target service (optional when --patch or --git-diff is provided).")
 @click.option(
     "--rename-var",
     default=None,
     help="Simulated config var rename in OLD=NEW format (e.g. AUTH_KEYSET_REFRESH_SEC=OIDC_RING_TTL_MS).",
 )
 @click.option("--delete-path", default=None, help="Simulated code path deletion (e.g. src/auth/jwks.ts).")
+@click.option(
+    "--patch",
+    type=click.Path(exists=True, dir_okay=False, path_type=Path),
+    default=None,
+    help="Unified git-diff / PR patch file to simulate inside a rolled-back transaction.",
+)
+@click.option(
+    "--git-diff",
+    is_flag=False,
+    flag_value="HEAD",
+    default=None,
+    help="Run `git diff [REV_RANGE]` (default HEAD) and simulate the resulting patch.",
+)
 @click.option("--summary", default="", help="Change description used for Historical Outage Deja-Vu matching.")
+@click.option("--ci", is_flag=True, help="Emit GitHub Actions ::error/::warning annotations and exit 1 on BLOCK.")
 @click.option("--json", "as_json", is_flag=True, help="Emit machine-readable JSON.")
 @click.pass_context
 def preflight(
     ctx: click.Context,
-    service: str,
+    service: str | None,
     rename_var: str | None,
     delete_path: str | None,
+    patch: Path | None,
+    git_diff: str | None,
     summary: str,
+    ci: bool,
     as_json: bool,
 ) -> None:
-    """Simulate a proposed change inside an uncommitted Relate transaction and roll back."""
+    """Simulate a proposed change or unified git diff inside an uncommitted Relate transaction."""
+    if not service and patch is None and git_diff is None:
+        raise click.UsageError("Specify --service, --patch <PATH>, or --git-diff [REV_RANGE].")
+    if patch is not None and git_diff is not None:
+        raise click.UsageError("Specify either --patch or --git-diff, not both.")
+
     parsed_rename: tuple[str, str] | None = None
     if rename_var:
         if "=" not in rename_var:
             raise click.UsageError("--rename-var must be in OLD=NEW format.")
         old_var, new_var = rename_var.split("=", 1)
         parsed_rename = (old_var.strip(), new_var.strip())
+
+    patch_text: str | None = None
+    if patch is not None:
+        patch_text = patch.read_text(encoding="utf-8")
+    elif git_diff is not None:
+        diff_proc = subprocess.run(
+            ["git", "diff", git_diff],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if diff_proc.returncode != 0:
+            raise click.ClickException(diff_proc.stderr.strip() or f"git diff {git_diff} failed")
+        if not diff_proc.stdout.strip():
+            raise click.UsageError(f"git diff {git_diff} produced no changes.")
+        patch_text = diff_proc.stdout
 
     try:
         with OpsGraphDB(ctx.obj["database"], read_only=False) as db:
@@ -335,6 +404,7 @@ def preflight(
                 rename_var=parsed_rename,
                 delete_path=delete_path,
                 summary=summary,
+                patch_text=patch_text,
             )
     except ValueError as exc:
         if as_json:
@@ -343,14 +413,35 @@ def preflight(
             console.print(f"[bold red]Preflight Error:[/bold red] {exc}")
         sys.exit(2)
 
+    verdict = str(result["verdict"])
+
+    if ci:
+        annotations = format_github_actions_annotations(result["newly_broken_runbooks"])
+        if verdict.startswith("WARN"):
+            for line in annotations:
+                click.echo(line.replace("::error ", "::warning ", 1))
+            if not annotations:
+                click.echo(f"::warning title=Preflight ({result['service']})::{result['verdict_reason']}")
+        elif verdict.startswith("BLOCK"):
+            for line in annotations:
+                click.echo(line)
+            if not annotations:
+                click.echo(f"::error title=Preflight ({result['service']})::{result['verdict_reason']}")
+            sys.exit(1)
+        return
+
     if as_json:
         _print_json(result)
         return
 
-    verdict = result["verdict"]
     color = "red" if verdict.startswith("BLOCK") else "yellow" if verdict.startswith("WARN") else "green"
     blast = result["blast_radius"]
+    diff_info = result.get("diff_resolution")
+    resolved_tag = (
+        f" (resolved via {diff_info['resolved_from']})" if isinstance(diff_info, dict) else ""
+    )
     console.print(f"\n[bold {color}]Preflight Verdict: {verdict}[/bold {color}]")
+    console.print(f"Service: [cyan]{result['service']}[/cyan]{resolved_tag} | Owner: {result['service_owner']}")
     console.print(result["verdict_reason"])
     console.print(
         f"Blast Radius: [cyan]{blast['downstream_count']}[/cyan] downstream service(s) | "
@@ -414,3 +505,7 @@ def serve(ctx: click.Context, bolt: int, http: int, mcp: int) -> None:
     ]
     console.print(f"Starting Relate server: {' '.join(cmd)}")
     subprocess.run(cmd, check=True)
+
+
+if __name__ == "__main__":
+    main()

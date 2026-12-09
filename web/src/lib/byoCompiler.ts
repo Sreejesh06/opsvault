@@ -785,7 +785,6 @@ export function buildSeedFromCustomStack(
   });
 
   // Synthesize root commit + historical commits + sample alerts for the custom workspace
-  const firstDriftedVar = Array.from(missingVarReplacements.keys())[0];
   const rootCommitSha = 'b4c91e2';
   const commitNodes = [
     {
@@ -863,18 +862,14 @@ export function buildSeedFromCustomStack(
           },
         ]
       : []),
-    ...(firstDriftedVar
-      ? [
-          {
-            from_label: 'Commit',
-            from_name: `commit-${rootCommitSha}`,
-            rel_type: 'CHANGED_VAR',
-            to_label: 'ConfigVar',
-            to_name: firstDriftedVar,
-            props: { new_name: missingVarReplacements.get(firstDriftedVar) ?? '' },
-          },
-        ]
-      : []),
+    ...Array.from(missingVarReplacements.entries()).map(([driftedVar, replacement]) => ({
+      from_label: 'Commit',
+      from_name: `commit-${rootCommitSha}`,
+      rel_type: 'CHANGED_VAR',
+      to_label: 'ConfigVar',
+      to_name: driftedVar,
+      props: { new_name: replacement },
+    })),
     ...runbooks.map((rb) => ({
       from_label: 'Runbook',
       from_name: rb.name,

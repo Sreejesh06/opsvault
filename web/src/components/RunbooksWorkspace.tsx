@@ -525,9 +525,15 @@ export const RunbooksWorkspace: React.FC<Props> = ({
               )}
 
               <div className="space-y-2">
-                <div className="text-[12px] font-medium text-[#A1A1AA]">Markdown runbook content</div>
+                <div className="text-[12px] font-medium text-[#A1A1AA]">
+                  {txOpen && previewPlan && previewPlan.runbook === activeRunbook.runbook
+                    ? 'Markdown runbook content (in-transaction preview)'
+                    : 'Markdown runbook content'}
+                </div>
                 <pre className="rounded-lg border border-white/[0.08] bg-[#15161B] p-4 text-[12px] font-mono text-[#D4D4D8] whitespace-pre-wrap leading-relaxed">
-                  {activeRunbook.body}
+                  {txOpen && previewPlan && previewPlan.runbook === activeRunbook.runbook
+                    ? previewPlan.healedBody
+                    : activeRunbook.body}
                 </pre>
               </div>
             </>

@@ -16,10 +16,10 @@ from opsvault.embeddings import EMBEDDING_DIM, embed_text
 from opsvault.scrubber import scrub_text
 
 _PATH_EXTS = (
-    "ts|tsx|js|jsx|mjs|cjs|py|go|rs|java|kt|rb|yaml|yml|json|toml|sql|sh|prisma|tf|conf"
+    "prisma|tsx|ts|json|jsx|mjs|cjs|js|yaml|yml|toml|conf|java|sql|py|go|rs|kt|rb|sh|tf"
 )
 _FILE_REF_RE = re.compile(
-    rf"(?<![A-Za-z0-9_://.-])((?:[A-Za-z0-9_-]+/)+[A-Za-z0-9_.-]+\.(?:{_PATH_EXTS}))"
+    rf"(?<![A-Za-z0-9_://.-])((?:[A-Za-z0-9_-]+/)+[A-Za-z0-9_.-]+\.(?:{_PATH_EXTS}))(?![A-Za-z0-9_])"
 )
 _ENV_REF_RE = re.compile(r"\b([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)\b")
 _ENV_HINT_TOKENS = (

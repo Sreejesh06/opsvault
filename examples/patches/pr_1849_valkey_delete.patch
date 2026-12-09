@@ -1,0 +1,20 @@
+diff --git a/src/cache/valkey_glide.ts b/src/cache/valkey_glide.ts
+deleted file mode 100644
+index 9c1f40a..0000000
+--- a/src/cache/valkey_glide.ts
++++ /dev/null
+@@ -1,14 +0,0 @@
+-import { GlideClusterClient } from "@valkey/valkey-glide";
+-
+-export interface CachePoolOptions {
+-  addresses: Array<{ host: string; port: number }>;
+-  requestTimeoutMs: number;
+-}
+-
+-export async function createCacheClient(opts: CachePoolOptions): Promise<GlideClusterClient> {
+-  return GlideClusterClient.createClient({
+-    addresses: opts.addresses,
+-    requestTimeout: opts.requestTimeoutMs,
+-    useTLS: true,
+-  });
+-}
